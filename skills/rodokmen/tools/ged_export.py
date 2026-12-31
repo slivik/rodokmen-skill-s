@@ -542,6 +542,17 @@ class Export:
                 self.protected_all.add(k)
                 self.stats["rec_protected"].update(self.records_of(k))
 
+        for s in () if self.living else self.SIDE:   # zápis žijícího bočního příbuzného citovaný i u předka
+            if side_protected(s.get("n", ""), self.now, self.own_birth(s.get("k", 0))):
+                for r in s.get("r", []):
+                    ry = self.rec_year(r) if r in self.recs else 0
+                    if ry is None or self.now - ry < LIVING_BIRTH_YEARS:   # starší zápis se žijícího týkat nemůže
+                        self.stats["rec_protected"].add(r)
+
+    def protected_partner(self, k):
+        """Má osoba chráněného partnera – i mimo výběr --koren? Jeho jméno pak nesmí do poznámky o sňatku."""
+        return any(self.SAME.get(x ^ 1, x ^ 1) in self.protected_all for x in [k] + self.aliases.get(k, []))
+
     def estimate_birth(self, k, by, dy):
         """Osoba bez roků: odhad narození z nejbližšího potomka (číslo k // 2, generace 20 let), jinak None."""
         if by is not None or dy is not None:
@@ -778,7 +789,7 @@ class Export:
             else:
                 L += gtext(1, "NOTE", f)
         for e in inf["marr"]:
-            if not e.get("used"):
+            if not e.get("used") and not self.protected_partner(k):
                 L += gtext(1, "NOTE", "Sňatek: " + e["raw"].lstrip("× ").strip())
         if st != "doc":
             L += gtext(1, "NOTE", "Původ údajů: " + STATUS.get(st, st))
