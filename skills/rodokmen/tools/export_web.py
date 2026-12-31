@@ -85,11 +85,16 @@ def load_people():
         jeji = {r for x in cisla for r in ns["P"][x].get("r", [])}
         cizi = {r for x in cisla if x > 1 for r in ns["P"].get(x // 2, {}).get("r", [])}   # křest jejího dítěte
         cizi |= {r for s in ns["SIDE"] if s.get("k") in cisla + [x // 2 for x in cisla] for r in s.get("r", [])}   # nebo příbuzného
-        roky = {r for x in cisla for t in [ns["P"][x].get("y", "")] + [f for f in ns["P"][x]["f"] if f.lstrip().startswith("*")]
-                for r in re.findall(r"\d{4}", t)[:1]}
-        # cizí zápis projde, jen když rok narození známe a zápis je z jiného roku
+        # cizí zápis projde, jen když přesný rok narození („1950–…“, „* 3. 5. 1950 …“, ne „asi“ či „? – 1980“) i rok zápisu
+        # známe a liší se
+        roky = {m.group(1) for x in cisla
+                for t in [ns["P"][x].get("y", "")] + [f for f in ns["P"][x]["f"] if f.lstrip().startswith("*")]
+                for m in [re.match(r"\s*\*?\s*(?:\d{1,2}\.\s*\d{1,2}\.\s*|\d{1,2}/)?(\d{4})(?![\d?/]|\s*\(?\?)", t)] if m}
+
+        def rok_zapisu(z):
+            return set(re.findall(r"(?<!\d)\d{4}(?!\d)", f"{z.get('datum', '')} {z['klic']}".replace("_", " ")))
         krest = [z["klic"] for z in jload("zaznamy.json", []) if z.get("druh") == "N" and z["klic"] in jeji
-                 and (z["klic"] not in cizi or not roky or any(r in str(z.get("datum", "")) + z["klic"] for r in roky))]
+                 and (z["klic"] not in cizi or not roky or not rok_zapisu(z) or roky & rok_zapisu(z))]
         if krest:   # datum by ukázal zápis, jeho název i přepis
             sys.exit(f"CHYBA: web/soukromi.json – osoba {k} má být bez roku narození, ale má u sebe zápis o narození "
                      f"({', '.join(krest)}). Odeber ho z pole r, nebo osobu z bez_roku_narozeni.")
