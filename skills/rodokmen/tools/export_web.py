@@ -85,16 +85,22 @@ def load_people():
         jeji = {r for x in cisla for r in ns["P"][x].get("r", [])}
         cizi = {r for x in cisla if x > 1 for r in ns["P"].get(x // 2, {}).get("r", [])}   # křest jejího dítěte
         cizi |= {r for s in ns["SIDE"] if s.get("k") in cisla + [x // 2 for x in cisla] for r in s.get("r", [])}   # nebo příbuzného
-        # cizí zápis projde, jen když přesný rok narození („1950–…“, „* 3. 5. 1950 …“, ne „asi“ či „? – 1980“) i rok zápisu
-        # známe a liší se
-        roky = {m.group(1) for x in cisla
-                for t in [ns["P"][x].get("y", "")] + [f for f in ns["P"][x]["f"] if f.lstrip().startswith("*")]
-                for m in [re.match(r"\s*\*?\s*(?:\d{1,2}\.\s*\d{1,2}\.\s*|\d{1,2}/)?(\d{4})(?![\d?/]|\s*\(?\?)", t)] if m}
+        # cizí zápis projde, jen když rok narození i rok zápisu bezpečně známe a liší se aspoň o dva; jiný tvar = nevíme
+        roky = set()
+        for x in cisla:
+            m = [re.fullmatch(r"\s*(?:\*\s*(\d{4})|(\d{4})\s*(?:[–-]\s*(?:\d{4})?)?)\s*", ns["P"][x].get("y", ""))]
+            m += [re.fullmatch(r"\s*\*\s*(?:\d{1,2}\.\s*(?:\d{1,2}\.\s*)?|\d{1,2}/)?(\d{4})(?:,[^?]*|\s+[A-ZÁ-Ž][^?]*)?", t)
+                  for t in ns["P"][x]["f"] if t.lstrip().startswith("*")]
+            roky |= {int(next(g for g in n.groups() if g)) if n else None for n in m if n or len(m) == 1}
+            if len(m) > 1 and None in m[1:]:   # fakt o narození v jiném tvaru
+                roky.add(None)
 
-        def rok_zapisu(z):
-            return set(re.findall(r"(?<!\d)\d{4}(?!\d)", f"{z.get('datum', '')} {z['klic']}".replace("_", " ")))
+        def cizi_rok(z):
+            t = str(z.get("datum", "")) if re.search(r"\d{4}", str(z.get("datum", ""))) else z["klic"].replace("_", " ")
+            r = {int(a) for a in re.findall(r"(?<!\d)\d{4}(?!\d)", t)}
+            return (len(r) == 1 and roky and None not in roky and all(1500 <= a <= 2100 and abs(a - b) > 1 for a in r for b in roky))
         krest = [z["klic"] for z in jload("zaznamy.json", []) if z.get("druh") == "N" and z["klic"] in jeji
-                 and (z["klic"] not in cizi or not roky or not rok_zapisu(z) or roky & rok_zapisu(z))]
+                 and not (z["klic"] in cizi and cizi_rok(z))]
         if krest:   # datum by ukázal zápis, jeho název i přepis
             sys.exit(f"CHYBA: web/soukromi.json – osoba {k} má být bez roku narození, ale má u sebe zápis o narození "
                      f"({', '.join(krest)}). Odeber ho z pole r, nebo osobu z bez_roku_narozeni.")

@@ -115,10 +115,14 @@ try:
     kod, out = export("--nasazeni")
     check("křest dítěte u rodiče nevadí", kod == 0, out)
     zaklad = cti("data", "osoby.py")
-    for rok_osoby in ("? – 1980", "asi 1850", "1850?", "† 1920", "po 1850", ""):
+    for rok_osoby in ("? – 1980", "asi 1850", "1850?", "† 1920", "po 1850", "", "1850 nebo 1851", "* 1850–1855", "1850 (asi)", "1889–1950"):
         zapis(zaklad + f"\nP[{k}].update(y={rok_osoby!r}, f=[])\n", "data", "osoby.py")
         kod, out = export("--nasazeni")
         check(f"nejistý rok osoby „{rok_osoby}“: export skončí chybou", kod != 0 and "bez_roku_narozeni" in out, out)
+    for fakt, projde in (("* 1850 nebo 1890 Holice", False), ("* 3. 5. 1850 Holice čp. 112", True), ("* 5/1850, Holice", True)):
+        zapis(zaklad + f"\nP[{k}].update(y='1850–1920', f=[{fakt!r}])\n", "data", "osoby.py")
+        kod, out = export("--nasazeni")
+        check(f"fakt „{fakt}“: export {'projde' if projde else 'skončí chybou'}", (kod == 0) == projde, out)
     zapis(zaklad.replace(krest, "krest_bez_data"), "data", "osoby.py")
     zapis([dict(z, klic="krest_bez_data", datum="") if z["klic"] == krest else z for z in zaz], "data", "zaznamy.json")
     kod, out = export("--nasazeni")
