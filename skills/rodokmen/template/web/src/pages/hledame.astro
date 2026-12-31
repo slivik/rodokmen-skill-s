@@ -29,7 +29,6 @@ import { Content as Dotazy } from '../generated/dotazy.md';
       </ul>
     </>
   )}
-  <h2>Prameny mimo online matriky</h2>
-  <div class="prose small"><Dotazy /></div>
-  <p><a href="/denik/">Výzkumný deník – všechna hledání včetně neúspěšných →</a></p>
+  {config.maDotazy !== false && <><h2>Prameny mimo online matriky</h2><div class="prose small"><Dotazy /></div></>}
+  {config.maDenik !== false && <p><a href="/denik/">Výzkumný deník – všechna hledání včetně neúspěšných →</a></p>}
 </Base>

@@ -462,7 +462,9 @@ def main():
         roky = [int(y) for y in re.findall(r"\b1[5-9]\d\d|20\d\d\b", p.get("y", "") + " " + text)]
         texty.append((f"osoba {k}", text + (f" {hranice}" if roky and min(roky) >= 1870 or k < 8 else "")))
     texty += [(f"boční příbuzný {s.get('n')}", s.get("n", "") + " " + s.get("t", "")) for s in SIDE]
-    for f in ("zajimavosti.md", "pribeh.md"):
+    slozka = os.path.join(DATA, "pribehy")
+    pribehy = [f"pribehy/{n}" for n in sorted(os.listdir(slozka)) if n.endswith(".md")] if os.path.isdir(slozka) else []
+    for f in ["zajimavosti.md", "pribeh.md"] + pribehy:
         if os.path.exists(os.path.join(DATA, f)):
             obsah = open(os.path.join(DATA, f), encoding="utf-8-sig").read()
             texty += [(f, odst) for odst in re.split(r"\n\s*\n|\n(?=#)", obsah)]   # odstavce i oddíly „## …“
@@ -473,7 +475,11 @@ def main():
                                if isinstance(x, (tuple, list)) and len(x) == 2 and all(isinstance(y, str) for y in x))
             texty.append((f"hypotéza {h.get('nadpis', '')}", f"{h.get('nadpis', '')} {h.get('text', '')} {polozky}"))
     log = os.path.join(DATA, "research_log.md")
-    if os.path.exists(log):   # na web jde celý soubor; v řádku tabulky bez sloupců č. a datum (datum hledání není rok události)
+    try:   # deník skrytý přes web/soukromi.json na web nejde
+        skryte = json.load(open(os.path.join(ROOT, "web", "soukromi.json"), encoding="utf-8-sig")).get("bez_stranek", [])
+    except (OSError, ValueError):
+        skryte = []
+    if "denik" not in skryte and os.path.exists(log):   # na web jde celý soubor; v řádku tabulky bez sloupců č. a datum (datum hledání není rok události)
         for n, l in enumerate(open(log, encoding="utf-8-sig"), 1):
             m = re.match(r"^\|\s*(\d+)\s*\|[^|]*\|(.*)$", l)
             texty.append((f"deník ř. {m.group(1)}" if m else f"deník (řádek {n} souboru)", m.group(2) if m else l))
@@ -498,7 +504,16 @@ def main():
                         f"zeptej se uživatele, jestli to tam smí být (reference/soukromi.md); když ano, "
                         f"přidej úryvek textu s tím slovem do web.json „citlive_schvaleno“")
 
-    if not os.path.exists(os.path.join(DATA, "pribeh.md")):
+    if os.path.exists(os.path.join(DATA, "heslo_webu.txt")):
+        import subprocess
+        try:   # 1 = git soubor neignoruje; 128 = projekt není v gitu
+            r = subprocess.run(["git", "check-ignore", "-q", "data/heslo_webu.txt"], cwd=ROOT, capture_output=True)
+            if r.returncode == 1:
+                err.append("data/heslo_webu.txt není v .gitignore – heslo by se uložilo do gitu; přidej tam řádek data/heslo_webu.txt")
+        except OSError:
+            pass
+
+    if not pribehy and not os.path.exists(os.path.join(DATA, "pribeh.md")):
         hlavni = min(LINES) if LINES else 8   # bez LINES rod po meči (otec otce otce)
         jmeno = (LINES[hlavni][0] if LINES else
                  (P.get(8) or P.get(1) or {}).get("n", "").split()[-1:] or ["po meči"])

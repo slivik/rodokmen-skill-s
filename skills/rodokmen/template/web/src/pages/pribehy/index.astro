@@ -1,19 +1,27 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { docs, config, lineByK, href } from '../../lib/data.js';
-import { Content, frontmatter } from '../../generated/pribeh.md';
-const line = lineByK[config.pribeh?.rod ?? 8];
+import Pribeh from '../../components/Pribeh.astro';
+import { docs, config } from '../../lib/data.js';
+import { pribehy } from '../../lib/pribehy.js';
+const jediny = pribehy.length === 1 ? pribehy[0] : null;
+const nadpis = config.pribeh?.nadpis || 'Příběhy našich rodů';
 ---
-<Base title={frontmatter.title}>
-  <p class="crumbs">{line && <><a href={href.line(line.slug)}>rod {line.name}</a> · </>}<a href="/zajimavosti/">další zajímavosti</a></p>
-  <h1>{frontmatter.title}</h1>
-  {frontmatter.lead && <p class="lead">{frontmatter.lead}</p>}
-  <div class="prose"><Content /></div>
-
-  <div class="next-step">
-    <p><strong>Chcete víc?</strong> Další objevy z rodokmenu najdete v zajímavostech.</p>
-    <a class="btn" href="/zajimavosti/">Zajímavosti z rodokmenu →</a>
-  </div>
+<Base title={jediny ? jediny.title : nadpis}>
+  {jediny && <Pribeh slug={jediny.slug} />}
+  {!jediny && (
+    <>
+      <h1>{nadpis}</h1>
+      <p class="lead">{config.pribeh?.uvod || 'Kdo byli naši předci, kde žili a co se jim přihodilo. Podle matrik, sčítání lidu a rodinného vyprávění.'}</p>
+      <div class="grid2">
+        {pribehy.map((p) => (
+          <a class="card line-card card-link" style={`--c:${p.line?.color ?? '#5B4A3A'}`} href={p.url}>
+            <h2 style="border:0;margin:0 0 .4rem;font-size:1.35rem">{p.title}</h2>
+            {p.lead && <p class="small muted">{p.lead}</p>}
+          </a>
+        ))}
+      </div>
+    </>
+  )}
 
   {docs.length > 0 && (
     <>

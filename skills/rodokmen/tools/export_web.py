@@ -29,20 +29,63 @@ STATUS = {"doc": "doloženo matrikou", "prob": "pravděpodobné", "fam": "údaj 
 KINDS = {"N": "křest / narození", "O": "sňatek", "Z": "úmrtí", "I": "rejstřík", "S": "sčítání lidu", "J": "jiný pramen"}
 
 
+_soukromi = None
+
+
+def soukromi():
+    """web/soukromi.json – co z data/ nejde na web (reference/soukromi.md). Bez souboru platí vše jako dřív."""
+    global _soukromi
+    if _soukromi is None:
+        path = os.path.join(WEB, "soukromi.json")
+        try:
+            _soukromi = json.load(open(path, encoding="utf-8-sig")) if os.path.exists(path) else {}
+        except ValueError as e:   # nečitelné nastavení = radši nic nevydat
+            sys.exit(f"CHYBA: web/soukromi.json nejde přečíst ({e})")
+        znama = {"poznamka", "bez_stranek", "bez_roku_narozeni", "osoby_fakta_bez", "bez_obrazku_svazky", "nahradit",
+                 "nesmi_byt_na_webu", "presmerovat"}
+        if set(_soukromi) - znama:   # překlep by tiše zveřejnil, co se mělo skrýt
+            sys.exit(f"CHYBA: web/soukromi.json – neznámé pole {', '.join(sorted(set(_soukromi) - znama))}")
+        if set(_soukromi.get("bez_stranek", [])) - {"denik", "dotazy"}:
+            sys.exit("CHYBA: web/soukromi.json – bez_stranek umí jen „denik“ a „dotazy“")
+    return _soukromi
+
+
+def dtext(name):
+    """Text souboru z data/ s náhradami ze soukromi.json → nahradit. Nenalezený text = chyba, ať se nic neukáže omylem."""
+    with open(os.path.join(DATA, *name.split("/")), encoding="utf-8-sig") as f:
+        text = f.read()
+    for stary, novy in soukromi().get("nahradit", {}).get(name, []):
+        if stary not in text:
+            sys.exit(f"CHYBA: web/soukromi.json – text v data/{name} se změnil, uprav náhradu: „{stary[:80]}“")
+        text = text.replace(stary, novy)
+    return text
+
+
 def jload(name, default):
-    path = os.path.join(DATA, name)
-    if not os.path.exists(path):
+    if not os.path.exists(os.path.join(DATA, name)):
         return default
-    with open(path, encoding="utf-8-sig") as f:
-        return json.load(f)
+    return json.loads(dtext(name))
 
 
 def load_people():
     ns = {}
-    exec(open(os.path.join(DATA, "osoby.py"), encoding="utf-8-sig").read(), ns)
+    exec(dtext("osoby.py"), ns)
     for name, default in (("P", {}), ("SIDE", []), ("LINES", {}), ("ISSUES", []), ("HYPOTEZY", []), ("SAME", {})):
         ns.setdefault(name, default)
+    bez = soukromi().get("osoby_fakta_bez", [])
+    for p in ns["P"].values():
+        p["f"] = [f for f in p.get("f", []) if not any(x in f for x in bez)]
+    for k in soukromi().get("bez_roku_narozeni", []):   # žijící, u kterých rodina nechce na webu ani rok
+        if k not in ns["P"]:
+            sys.exit(f"CHYBA: web/soukromi.json – bez_roku_narozeni: osoba {k} v data/osoby.py není")
+        ns["P"][k]["y"] = ""
+        ns["P"][k]["f"] = [f for f in ns["P"][k]["f"] if not f.lstrip().startswith("*")]
     return ns
+
+
+def bez_obrazku(svazek, sv):
+    """Obrázky ze svazku na web nejdou: „obrazek_na_web“: false u svazku, nebo začátek klíče v bez_obrazku_svazky."""
+    return sv.get("obrazek_na_web") is False or (svazek or "").startswith(tuple(soukromi().get("bez_obrazku_svazky", [])))
 
 
 def record_rows():
@@ -51,13 +94,14 @@ def record_rows():
     for z in jload("zaznamy.json", []):
         sv = svazky.get(z.get("svazek", ""), {})
         key = z["klic"]
+        skryt = bez_obrazku(z.get("svazek"), sv)
         rows.append(dict(
             key=key, kind=z.get("druh", "J"), date=z.get("datum", ""), title=z.get("nazev", key),
             summary=z.get("shrnuti", ""), scan=z.get("snimek", ""),
             archive=sv.get("archiv", ""), volume=sv.get("svazek", ""), vdesc=sv.get("popis", ""),
             portal=sv.get("portal", "archivu"), url=z.get("odkaz") or sv.get("url", ""),
-            img=os.path.exists(os.path.join(VYREZY, key + ".jpg")),
-            full=os.path.exists(os.path.join(ZDROJE, key + ".jpg")),
+            img=not skryt and os.path.exists(os.path.join(VYREZY, key + ".jpg")),
+            full=not skryt and os.path.exists(os.path.join(ZDROJE, key + ".jpg")), hidden=skryt,
         ))
     return rows
 
@@ -210,6 +254,8 @@ def login_files(cfg):
     page = (tpl.replace("{{NAZEV}}", html.escape(cfg.get("nazev", "Rodokmen")))
                .replace("{{UVOD}}", html.escape(login.get("uvod", "Tenhle web je jen pro rodinu a příbuzné.")))
                .replace("{{OTAZKA}}", html.escape(login.get("otazka", "Odpověď na rodinnou otázku")))
+               .replace("{{POLE}}", 'type="password" autocomplete="current-password"' if login.get("typ") == "heslo" else 'autocomplete="off"')
+               .replace("{{SPATNE}}", "Heslo nesouhlasí – zkuste to znovu." if login.get("typ") == "heslo" else "To není ono – zkuste to znovu.")
                .replace("{{NAPOVEDA}}", hint))
     write(os.path.join(WEB, "public", "prihlaseni.html"), page)
 
@@ -277,13 +323,20 @@ def main():
         sys.exit("V data/osoby.py chybí výchozí osoba (číslo 1).")
     SAME = ns["SAME"]                       # alias Kekulé → kanonické Kekulé (předek v rodokmenu vícekrát)
     cfg = jload("web.json", {})
+    heslo = os.path.join(DATA, "heslo_webu.txt")   # heslo mimo git (.gitignore); má přednost před web.json
+    if os.path.exists(heslo):
+        cfg["prihlaseni"] = {"otazka": "Heslo", "typ": "heslo", **(cfg.get("prihlaseni") or {}),
+                             "odpoved": open(heslo, encoding="utf-8-sig").read().strip()}
+        if not norm_answer(cfg["prihlaseni"]["odpoved"]):
+            sys.exit("CHYBA: data/heslo_webu.txt neobsahuje heslo (aspoň písmena nebo číslice z latinky).")
+        cfg["prihlaseni"]["otazka"] = cfg["prihlaseni"]["otazka"] or "Heslo"
     login = cfg.get("prihlaseni") or {}
     if "--nasazeni" in sys.argv and not norm_answer(str(login.get("odpoved", ""))) and not login.get("otevreny"):
         if str(login.get("odpoved", "")).strip():
             sys.exit("CHYBA: odpověď na přihlašovací otázku musí obsahovat písmena nebo číslice z latinky "
                      "(azbuka a samotné symboly nejdou, diakritika nevadí). Zvolte s uživatelem jinou odpověď.")
         sys.exit("CHYBA: v data/web.json není odpověď na přihlašovací otázku – web by byl otevřený komukoli.\n"
-                 "Nastavte prihlaseni.odpoved, nebo (jen když to opravdu chcete) prihlaseni.otevreny: true.")
+                 "Nastavte prihlaseni.odpoved nebo heslo v data/heslo_webu.txt, případně (jen když to opravdu chcete) prihlaseni.otevreny: true.")
     docs_cfg = jload("dokumenty.json", [])
     recs = {r["key"]: r for r in record_rows()}
 
@@ -426,9 +479,24 @@ def main():
                        records=[r for r in h.get("zaznamy", []) if r in recs])
                   for h in ns["HYPOTEZY"] if isinstance(h, dict)]   # jiný zápis hlásí kontrola.py
 
-    has_story = os.path.exists(os.path.join(DATA, "pribeh.md"))
+    # příběhy: data/pribeh.md (rod z web.json) a data/pribehy/<rod nebo název>.md
+    pribehy = {}
+    slozka = os.path.join(DATA, "pribehy")
+    for n in sorted(os.listdir(slozka)) if os.path.isdir(slozka) else []:
+        if n.endswith(".md"):
+            if slugify(n[:-3]) != n[:-3]:
+                sys.exit(f"CHYBA: data/pribehy/{n} – název piš malými písmeny bez diakritiky a mezer: {slugify(n[:-3])}.md")
+            pribehy[n[:-3]] = "pribehy/" + n
+    if os.path.exists(os.path.join(DATA, "pribeh.md")):
+        rod = (cfg.get("pribeh") or {}).get("rod") or 8
+        hlavni = slugify(LINES[rod][0]) if rod in LINES else "hlavni"
+        if hlavni in pribehy:
+            sys.exit(f"CHYBA: příběh rodu {hlavni} je dvakrát – data/pribeh.md i data/pribehy/{hlavni}.md. Jeden zruš.")
+        pribehy = {hlavni: "pribeh.md", **pribehy}
+    has_story = bool(pribehy)
+    skryte = soukromi().get("bez_stranek", [])
     public_cfg = {k: v for k, v in cfg.items() if k != "prihlaseni"}
-    public_cfg["maPribeh"] = has_story
+    public_cfg.update(maPribeh=has_story, maDenik="denik" not in skryte, maDotazy="dotazy" not in skryte)
     site = dict(config=public_cfg, places=places, root=slugs[1], aliases={a: slugs[a] for a in SAME}, people=people,
                 families=families, records=records, lines=lines,
                 issues=[dict(title=i, text="") if isinstance(i, str) else dict(title=i[0], text=i[1]) for i in ISSUES
@@ -440,11 +508,14 @@ def main():
     write(os.path.join(WEB, "src", "data", "site.json"), json.dumps(site, ensure_ascii=False, indent=1))
     gen_dir = os.path.join(WEB, "src", "generated")
     for src, dst in (("archivni_dotazy.md", "dotazy.md"), ("research_log.md", "denik.md"), ("zajimavosti.md", "zajimavosti.md")):
-        path = os.path.join(DATA, src)
-        text = open(path, encoding="utf-8-sig").read() if os.path.exists(path) else ""
+        text = dtext(src) if os.path.exists(os.path.join(DATA, src)) and dst[:-3] not in skryte else ""
         write(os.path.join(gen_dir, dst), strip_comments(re.sub(r"^# .*\n", "", text, count=1)))
-    story = os.path.join(DATA, "pribeh.md")
-    write(os.path.join(gen_dir, "pribeh.md"), strip_comments(open(story, encoding="utf-8-sig").read()) if has_story else "---\ntitle: Příběh\nlead: ''\n---\n")
+    shutil.rmtree(os.path.join(gen_dir, "pribehy"), ignore_errors=True)   # smazaný příběh nesmí zůstat na webu
+    os.makedirs(os.path.join(gen_dir, "pribehy"))
+    for slug, name in pribehy.items():
+        write(os.path.join(gen_dir, "pribehy", slug + ".md"), strip_comments(dtext(name)))
+    # pribeh.md = příběh pro tlačítko na úvodní stránce (hlavní, jinak první)
+    write(os.path.join(gen_dir, "pribeh.md"), strip_comments(dtext(next(iter(pribehy.values())))) if has_story else "---\ntitle: Příběh\nlead: ''\n---\n")
 
     hrefs = os.path.join(gen_dir, "fan_hrefs.json")
     json.dump({k: f"/osoba/{s}/" for k, s in slugs.items()}, open(hrefs, "w", encoding="utf-8", newline="\n"))
@@ -475,6 +546,11 @@ def main():
             for key in list(recs) + [d["img"] for d in docs_cfg] + ([cfg["uvod"]["foto"]] if cfg.get("uvod", {}).get("foto") else []):
                 src = os.path.join(src_dir, key + ".jpg")
                 dst = os.path.join(dst_dir, key + ".jpg")
+                if key in recs and recs[key]["hidden"]:   # obrázek na web nesmí: smazat i starší kopii
+                    if os.path.exists(dst):
+                        os.remove(dst)
+                    nakresleno.pop(key, None)
+                    continue
                 if not os.path.exists(src):
                     continue
                 boxes = hl.get(key, {}).get("boxes", []) if sub == "zdroje" else []
@@ -497,12 +573,12 @@ def main():
           f"zkopírováno {copied} obrázků; přihlášení {'zapnuté' if gated else 'VYPNUTÉ (web je otevřený)'}")
 
     # odkazy v textech, které nikam nevedou (adresa osoby se změní třeba doplněním roku narození: jan-novak → jan-novak-1798)
-    targets = dict(osoba=people, zdroj=recs, rod=lines, rodina=families)
-    texts = {f: open(os.path.join(gen_dir, f), encoding="utf-8").read() for f in ("pribeh.md", "zajimavosti.md")}
-    texts["web.json"] = json.dumps(cfg, ensure_ascii=False)
+    targets = dict(osoba=people, zdroj=recs, rod=lines, rodina=families, pribehy=pribehy if len(pribehy) > 1 else {})
+    texts = {f: open(os.path.join(gen_dir, f), encoding="utf-8").read() for f in [f"pribehy/{s}.md" for s in pribehy] + ["zajimavosti.md"]}
+    texts["web.json"] = json.dumps(public_cfg, ensure_ascii=False)
     texts["osoby.py (hypotézy)"] = json.dumps(hypotheses, ensure_ascii=False)
     broken = [(f, m.group(0)) for f, t in texts.items()
-              for m in re.finditer(r"/(osoba|zdroj|rod|rodina)/([^/\s)\"'#?<>\]]+)", t) if m.group(2) not in targets[m.group(1)]]
+              for m in re.finditer(r"/(osoba|zdroj|rod|rodina|pribehy)/([^/\s)\"'#?<>\]]+)", t) if m.group(2) not in targets[m.group(1)]]
     for f, link in dict.fromkeys(broken):
         print(f"POZOR: nefunkční odkaz {link}/ v {f} – oprav ho (adresy stránek jsou ve web/src/data/site.json)")
 

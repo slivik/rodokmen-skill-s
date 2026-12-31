@@ -1,6 +1,7 @@
 # pracovní soubory a stažené stránky (nejdou na web ani do historie)
 pracovni/
 dokumenty/originaly/
+data/heslo_webu.txt
 .playwright-mcp/
 .codex/
 __pycache__/

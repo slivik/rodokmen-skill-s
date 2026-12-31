@@ -126,6 +126,9 @@ th { font-weight: 600; color: #5a4632; background: #f6f0e6; }
 .line-card { border-top: 6px solid var(--c); }
 .prose { max-width: 46rem; }
 .prose p { margin: 0.6rem 0; }
+/* obrázky a citace přímo v textu příběhu: přirozená velikost, nikdy neroztažené */
+.prose img { display: block; width: auto; max-width: 100%; height: auto; max-height: 80vh; margin: 1.2rem auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+.prose blockquote { margin: 1.2rem 0; padding: 0.4rem 1.1rem; border-left: 4px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; background: var(--accent-soft); font-family: var(--serif); font-style: italic; }
 .docs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
 .docs figure { margin: 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.6rem; }
 .docs figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.4rem; }

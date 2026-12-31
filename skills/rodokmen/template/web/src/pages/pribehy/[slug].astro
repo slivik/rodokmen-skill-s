@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import Pribeh from '../../components/Pribeh.astro';
+import { pribehy } from '../../lib/pribehy.js';
+
+export function getStaticPaths() {   // jediný příběh je rovnou na /pribehy/
+  return pribehy.length > 1 ? pribehy.map((p) => ({ params: { slug: p.slug }, props: { title: p.title } })) : [];
+}
+---
+<Base title={Astro.props.title}>
+  <Pribeh slug={Astro.params.slug} />
+</Base>

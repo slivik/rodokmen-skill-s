@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { execFileSync } from 'node:child_process';
 import { config } from '../lib/data.js';
 const siteName = config.nazev || 'Rodokmen';
 const { title, description = config.popis || siteName, wide = false, wider = false, full = false } = Astro.props;
@@ -9,6 +10,12 @@ const groups = [
   [['/rody/', 'Rody'], ['/mapa/', 'Mapa'], ['/vejir/', 'Vějíř'], ['/predci/', 'Předci'], ['/zapisy/', 'Zápisy'], ['/hledame/', 'Co hledáme']],
   [['/hledat/', 'Hledat']],
 ];
+// Verze webu v patičce: hash a datum posledního uloženého stavu (commitu), ze kterého je web sestavený.
+let verze = '';
+try {
+  const [hash, datum] = execFileSync('git', ['log', '-1', '--format=%h %cd', '--date=format:%d. %m. %Y'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim().split(/ (.*)/s);
+  if (hash) verze = `verze ${hash} (${datum.replace(/\b0(\d)\./g, '$1.')})`;
+} catch { /* bez gitu se web sestaví bez označení verze */ }
 const current = (url) => ((url === '/' ? path === '/' : path.startsWith(url)) ? 'page' : undefined);
 ---
 <!doctype html>
@@ -44,7 +51,7 @@ const current = (url) => ((url === '/' ? path === '/' : path.startsWith(url)) ? 
       <slot />
     </main>
     {!full && <footer class="site-footer">
-      {config.zapati || 'Dohledáno v digitalizovaných matrikách'} · rodinný web, neveřejný
+      {config.zapati || 'Dohledáno v digitalizovaných matrikách'} · rodinný web, neveřejný{verze && <> · <span data-pagefind-ignore>{verze}</span></>}
     </footer>}
   </body>
 </html>

@@ -1,6 +1,11 @@
 ---
-import Base from '../layouts/Base.astro';
-import { Content } from '../generated/denik.md';
+import Base from '../../layouts/Base.astro';
+import { config } from '../../lib/data.js';
+import { Content } from '../../generated/denik.md';
+
+export function getStaticPaths() {   // web/soukromi.json → bez_stranek: ["denik"] stránku vůbec nevytvoří
+  return config.maDenik === false ? [] : [{ params: { slug: undefined } }];
+}
 ---
 <Base title="Výzkumný deník" wide>
   <h1>Výzkumný deník</h1>

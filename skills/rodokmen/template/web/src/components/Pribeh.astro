@@ -1,0 +1,20 @@
+---
+// Jeden příběh: samostatně na /pribehy/ (když je jediný), nebo na /pribehy/<název>/.
+import { href } from '../lib/data.js';
+import { pribehy } from '../lib/pribehy.js';
+const { slug } = Astro.props;
+const i = pribehy.findIndex((p) => p.slug === slug);
+const { Content, title, lead, line } = pribehy[i];
+const dalsi = pribehy.length > 1 ? pribehy[(i + 1) % pribehy.length] : null;
+---
+<p class="crumbs">{dalsi && <><a href="/pribehy/">všechny příběhy</a> · </>}{line && <><a href={href.line(line.slug)}>rod {line.name}</a> · </>}<a href="/zajimavosti/">další zajímavosti</a></p>
+<h1>{title}</h1>
+{lead && <p class="lead">{lead}</p>}
+<div class="prose"><Content /></div>
+
+<div class="next-step">
+  {dalsi
+    ? <><p><strong>Další příběh:</strong> {dalsi.lead || dalsi.title}</p><a class="btn" href={dalsi.url}>{dalsi.title} →</a> </>
+    : <p><strong>Chcete víc?</strong> Další objevy z rodokmenu najdete v zajímavostech.</p>}
+  <a class="btn" href="/zajimavosti/">Zajímavosti z rodokmenu →</a>
+</div>

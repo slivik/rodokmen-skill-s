@@ -31,7 +31,7 @@
     <p>{{UVOD}}</p>
     <form id="f">
       <label for="a">{{OTAZKA}}</label>
-      <input id="a" name="a" autocomplete="off" autofocus required />
+      <input id="a" name="a" {{POLE}} autofocus required />
       <button type="submit">Vstoupit</button>
       <p class="err" id="err" role="alert"></p>
     </form>
@@ -39,7 +39,7 @@
   </main>
   <script>
     if (new URLSearchParams(location.search).has('spatne')) {
-      document.getElementById('err').textContent = 'To není ono – zkuste to znovu.';
+      document.getElementById('err').textContent = '{{SPATNE}}';
     }
     document.getElementById('f').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -59,7 +59,7 @@
         var back = /^\/prihlaseni(\.html)?$/.test(path) ? '/' : path + location.search;   // Cloudflare: /prihlaseni
         return fetch(back, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) {
           if (r.status === 401) {
-            document.getElementById('err').textContent = 'To není ono – zkuste to znovu.';
+            document.getElementById('err').textContent = '{{SPATNE}}';
           } else {
             location.replace(back);
           }
