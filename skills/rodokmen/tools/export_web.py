@@ -30,6 +30,7 @@ KINDS = {"N": "křest / narození", "O": "sňatek", "Z": "úmrtí", "I": "rejst�
 
 
 _soukromi = None
+_nahrazeno = set()   # soubory, u kterých se náhrady ze soukromi.json opravdu použily
 
 
 def soukromi():
@@ -58,6 +59,7 @@ def dtext(name):
         if stary not in text:
             sys.exit(f"CHYBA: web/soukromi.json – text v data/{name} se změnil, uprav náhradu: „{stary[:80]}“")
         text = text.replace(stary, novy)
+    _nahrazeno.add(name)
     return text
 
 
@@ -78,6 +80,12 @@ def load_people():
     for k in soukromi().get("bez_roku_narozeni", []):   # žijící, u kterých rodina nechce na webu ani rok
         if k not in ns["P"]:
             sys.exit(f"CHYBA: web/soukromi.json – bez_roku_narozeni: osoba {k} v data/osoby.py není")
+        rok = re.search(r"\d{4}", ns["P"][k].get("y", ""))
+        krest = [z["klic"] for z in jload("zaznamy.json", []) if z.get("druh") == "N" and z["klic"] in ns["P"][k].get("r", [])
+                 and (not rok or rok.group() in str(z.get("datum", "")) + z["klic"])]
+        if krest:   # datum by ukázal zápis, jeho název i přepis
+            sys.exit(f"CHYBA: web/soukromi.json – osoba {k} má být bez roku narození, ale má u sebe zápis o narození "
+                     f"({', '.join(krest)}). Odeber ho z pole r, nebo osobu z bez_roku_narozeni.")
         ns["P"][k]["y"] = ""
         ns["P"][k]["f"] = [f for f in ns["P"][k]["f"] if not f.lstrip().startswith("*")]
     return ns
@@ -521,6 +529,12 @@ def main():
     json.dump({k: f"/osoba/{s}/" for k, s in slugs.items()}, open(hrefs, "w", encoding="utf-8", newline="\n"))
     subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(TOOLS, "fan_chart.py"),
                     os.path.join(gen_dir, "fan.svg"), "--web", hrefs], check=True, capture_output=True)
+
+    skryte_soubory = {"denik": "research_log.md", "dotazy": "archivni_dotazy.md"}
+    nepouzite = set(soukromi().get("nahradit", {})) - _nahrazeno - {skryte_soubory[s] for s in skryte}
+    if nepouzite:   # překlep v názvu souboru by tiše zveřejnil, co se mělo skrýt
+        sys.exit(f"CHYBA: web/soukromi.json – nahradit: soubor {', '.join(sorted(nepouzite))} export nečte (cesta se píše "
+                 "od data/, např. pribehy/novakovi.md)")
 
     gated = login_files(cfg)
 

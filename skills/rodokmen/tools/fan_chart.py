@@ -29,14 +29,14 @@ CHROME = next((c for c in ("/Applications/Google Chrome.app/Contents/MacOS/Googl
                if os.path.exists(c) or __import__("shutil").which(c)), None)
 
 ns = {}
-exec(open(os.path.join(ROOT, "data", "osoby.py"), encoding="utf-8-sig").read(), ns)
+if WEB:   # na web jen data s úpravami z web/soukromi.json; plakát k tisku má všechno
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import export_web
+    ns = export_web.load_people()
+else:
+    exec(open(os.path.join(ROOT, "data", "osoby.py"), encoding="utf-8-sig").read(), ns)
 P, LINES = ns["P"], ns.get("LINES", {})
-_soukromi = os.path.join(ROOT, "web", "soukromi.json")
-if WEB and os.path.exists(_soukromi):   # u koho web nemá ukázat rok narození; plakát k tisku roky má
-    for _k in json.load(open(_soukromi, encoding="utf-8-sig")).get("bez_roku_narozeni", []):
-        if _k in P:
-            P[_k]["y"] = ""
-WEBCFG = json.load(open(os.path.join(ROOT, "data", "web.json"), encoding="utf-8-sig")) if os.path.exists(os.path.join(ROOT, "data", "web.json")) else {}
+WEBCFG = export_web.jload("web.json", {}) if WEB else json.load(open(os.path.join(ROOT, "data", "web.json"), encoding="utf-8-sig")) if os.path.exists(os.path.join(ROOT, "data", "web.json")) else {}
 
 # Web lze přibližovat – má i generace 11–13 v tenkých prstencích s drobným písmem. Větší plátno jen když takové předky
 # známe, jinak by se menší rodokmen zbytečně zmenšil.

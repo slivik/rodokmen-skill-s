@@ -59,9 +59,11 @@ try:
     zapis("---\ntitle: Jak jsme hledali\nlead: x\n---\nVeřejné. TAJNÁ VĚTA. [a](/pribehy/novakove/) [b](/pribehy/nikde/)\n",
           "data", "pribehy", "jak-jsme-hledali.md")
     zapis("Modrý Kocour 9\n", "data", "heslo_webu.txt")
+    jmeno = next(p["name"] for p in site["people"].values() if p["k"] == 2)
     rok = site["people"][site["root"]]["y"]
     soukromi = {"bez_stranek": ["denik", "dotazy"], "bez_roku_narozeni": [1], "bez_obrazku_svazky": [svazek],
-                "nahradit": {"pribehy/jak-jsme-hledali.md": [["TAJNÁ VĚTA", "[vynecháno]"]]}, "nesmi_byt_na_webu": ["TAJNÁ"]}
+                "nahradit": {"pribehy/jak-jsme-hledali.md": [["TAJNÁ VĚTA", "[vynecháno]"]],
+                             "osoby.py": [[jmeno, "Skryté Jméno"]]}, "nesmi_byt_na_webu": ["TAJNÁ"]}
     zapis(soukromi, "web", "soukromi.json")
     kod, out = export("--nasazeni")
     text = cti("web", "src", "data", "site.json")
@@ -73,6 +75,8 @@ try:
           and rok[-4:] not in site["root"], site["people"][site["root"]])
     check("obrázek svazku zmizí i ze starší kopie", not os.path.exists(cesta("web", "public", "img", klic + ".jpg"))
           and not next(r for r in site["records"] if r["key"] == klic)["img"])
+    vejir = cti("web", "src", "generated", "fan.svg")
+    check("náhrada v osoby.py platí i ve vějíři", jmeno not in vejir and "Skryté" in vejir, jmeno)
     check("náhrada v textu příběhu", "TAJNÁ" not in pr and "[vynecháno]" in pr, pr)
     check("odkaz na příběh: chybný ohlásí, správný ne", "/pribehy/nikde/" in out and "/pribehy/novakove/" not in out, out)
     login = cti("web", "public", "prihlaseni.html")
@@ -83,6 +87,8 @@ try:
     kod, out = pojistka()
     check("pojistka: čistý web projde", kod == 0, out)
     for popis, text, c in (("zakázaný text", "něco TAJNÁ něco", ("index.html",)), ("heslo", "x Modrý Kocour 9 x", ("a", "x.js")),
+                           ("text rozdělený značkou", "<p>TAJ<b>NÁ</b></p>", ("b.html",)), ("text v entitách", "TAJN&#193;", ("c.html",)),
+                           ("text v JSON", '"TAJN\\u00c1"', ("d.json",)),
                            ("skrytý obrázek", "jpg", ("img", klic + ".jpg")), ("skrytý deník", "x", ("denik", "index.html"))):
         shutil.rmtree(cesta("web", "dist"))
         zapis("ok", "web", "dist", "ok.html")
@@ -90,7 +96,10 @@ try:
         kod, out = pojistka()
         check(f"pojistka zastaví: {popis}", kod == 1 and c[-1] in out or kod == 1 and "denik" in out, out)
 
-    for popis, zmena in (("změněný text náhrady", {"nahradit": {"osoby.py": [["tohle tam není", ""]]}}),
+    krest = next(z["klic"] for z in zaz if z.get("druh") == "N")
+    drzitel = next(p for p in json.loads(cti("web", "src", "data", "site.json"))["people"].values() if krest in p["records"])
+    for popis, zmena in (("rok skrytý, ale zápis o narození zůstal", {"bez_roku_narozeni": [drzitel["k"]]}),
+                         ("náhrada v neexistujícím souboru", {"nahradit": {"pribeh/x.md": [["a", "b"]]}}), ("změněný text náhrady", {"nahradit": {"osoby.py": [["tohle tam není", ""]]}}),
                          ("překlep v názvu pole", {"bez_roku": [1]}), ("neznámá stránka", {"bez_stranek": ["mapa"]})):
         zapis(zmena, "web", "soukromi.json")
         kod, out = export("--nasazeni")
