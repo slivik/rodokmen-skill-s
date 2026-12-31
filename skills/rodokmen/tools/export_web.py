@@ -43,7 +43,7 @@ def soukromi():
         except ValueError as e:   # nečitelné nastavení = radši nic nevydat
             sys.exit(f"CHYBA: web/soukromi.json nejde přečíst ({e})")
         znama = {"poznamka", "bez_stranek", "bez_roku_narozeni", "osoby_fakta_bez", "bez_obrazku_svazky", "nahradit",
-                 "nesmi_byt_na_webu", "presmerovat"}
+                 "nesmi_byt_na_webu", "presmerovat", "zapisy_jinych"}
         if set(_soukromi) - znama:   # překlep by tiše zveřejnil, co se mělo skrýt
             sys.exit(f"CHYBA: web/soukromi.json – neznámé pole {', '.join(sorted(set(_soukromi) - znama))}")
         if set(_soukromi.get("bez_stranek", [])) - {"denik", "dotazy"}:
@@ -83,27 +83,13 @@ def load_people():
         hlavni = ns["SAME"].get(k, k)   # táž osoba pod víc čísly
         cisla = [x for x in {k, hlavni, *(a for a, b in ns["SAME"].items() if b == hlavni)} if x in ns["P"]]
         jeji = {r for x in cisla for r in ns["P"][x].get("r", [])}
-        cizi = {r for x in cisla if x > 1 for r in ns["P"].get(x // 2, {}).get("r", [])}   # křest jejího dítěte
-        cizi |= {r for s in ns["SIDE"] if s.get("k") in cisla + [x // 2 for x in cisla] for r in s.get("r", [])}   # nebo příbuzného
-        # cizí zápis projde, jen když rok narození i rok zápisu bezpečně známe a liší se aspoň o dva; jiný tvar = nevíme
-        roky = set()
-        for x in cisla:
-            m = [re.fullmatch(r"\s*(?:\*\s*(\d{4})|(\d{4})\s*(?:[–-]\s*(?:\d{4})?)?)\s*", ns["P"][x].get("y", ""))]
-            m += [re.fullmatch(r"\s*\*\s*(?:\d{1,2}\.\s*(?:\d{1,2}\.\s*)?|\d{1,2}/)?(\d{4})(?:,[^?]*|\s+[A-ZÁ-Ž][^?]*)?", t)
-                  for t in ns["P"][x]["f"] if t.lstrip().startswith("*")]
-            roky |= {int(next(g for g in n.groups() if g)) if n else None for n in m if n or len(m) == 1}
-            if len(m) > 1 and None in m[1:]:   # fakt o narození v jiném tvaru
-                roky.add(None)
-
-        def cizi_rok(z):
-            t = str(z.get("datum", "")) if re.search(r"\d{4}", str(z.get("datum", ""))) else z["klic"].replace("_", " ")
-            r = {int(a) for a in re.findall(r"(?<!\d)\d{4}(?!\d)", t)}
-            return (len(r) == 1 and roky and None not in roky and all(1500 <= a <= 2100 and abs(a - b) > 1 for a in r for b in roky))
+        # čí zápis je, se z dat spolehlivě nepozná (křest dítěte bývá i u rodiče) – rozhodne člověk
         krest = [z["klic"] for z in jload("zaznamy.json", []) if z.get("druh") == "N" and z["klic"] in jeji
-                 and not (z["klic"] in cizi and cizi_rok(z))]
+                 and z["klic"] not in soukromi().get("zapisy_jinych", [])]
         if krest:   # datum by ukázal zápis, jeho název i přepis
             sys.exit(f"CHYBA: web/soukromi.json – osoba {k} má být bez roku narození, ale má u sebe zápis o narození "
-                     f"({', '.join(krest)}). Odeber ho z pole r, nebo osobu z bez_roku_narozeni.")
+                     f"({', '.join(krest)}). Je-li o ní, odeber ho z pole r. Je-li o někom jiném (křest dítěte), "
+                     "přidej jeho klíč do zapisy_jinych.")
         for x in cisla:
             ns["P"][x]["y"] = ""
             ns["P"][x]["f"] = [f for f in ns["P"][x]["f"] if not f.lstrip().startswith("*")]

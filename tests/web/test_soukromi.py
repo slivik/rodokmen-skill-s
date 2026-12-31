@@ -105,28 +105,17 @@ try:
         kod, out = export("--nasazeni")
         check(f"{popis}: export skončí chybou", kod != 0 and "soukromi.json" in out, out)
 
-    # zápis o narození citovaný i u dítěte: vlastní rok zastaví, jiný rok (křest dítěte) projde
-    k, puvodni = drzitel["k"], cti("data", "osoby.py")
-    zapis({"bez_roku_narozeni": [k]}, "web", "soukromi.json")
-    zapis(puvodni + f"\nP[{k // 2}].setdefault('r', []).append({krest!r})\n", "data", "osoby.py")
+    k = drzitel["k"]
+    zapis({"bez_roku_narozeni": [k], "zapisy_jinych": ["jiny_zapis"]}, "web", "soukromi.json")
     kod, out = export("--nasazeni")
-    check("vlastní zápis o narození citovaný i u dítěte: export skončí chybou", kod != 0 and "bez_roku_narozeni" in out, out)
-    zapis(cti("data", "osoby.py") + f"\nP[{k}].update(y='1850–1920', f=['* 1850 Holice'])\n", "data", "osoby.py")
+    check("zápis o narození u skryté osoby: chyba vypíše jeho klíč", kod != 0 and krest in out and "zapisy_jinych" in out, out)
+    zapis({"bez_roku_narozeni": [k], "zapisy_jinych": [krest]}, "web", "soukromi.json")
     kod, out = export("--nasazeni")
-    check("křest dítěte u rodiče nevadí", kod == 0, out)
-    zaklad = cti("data", "osoby.py")
-    for rok_osoby in ("? – 1980", "asi 1850", "1850?", "† 1920", "po 1850", "", "1850 nebo 1851", "* 1850–1855", "1850 (asi)", "1889–1950"):
-        zapis(zaklad + f"\nP[{k}].update(y={rok_osoby!r}, f=[])\n", "data", "osoby.py")
-        kod, out = export("--nasazeni")
-        check(f"nejistý rok osoby „{rok_osoby}“: export skončí chybou", kod != 0 and "bez_roku_narozeni" in out, out)
-    for fakt, projde in (("* 1850 nebo 1890 Holice", False), ("* 3. 5. 1850 Holice čp. 112", True), ("* 5/1850, Holice", True)):
-        zapis(zaklad + f"\nP[{k}].update(y='1850–1920', f=[{fakt!r}])\n", "data", "osoby.py")
-        kod, out = export("--nasazeni")
-        check(f"fakt „{fakt}“: export {'projde' if projde else 'skončí chybou'}", (kod == 0) == projde, out)
-    zapis(zaklad.replace(krest, "krest_bez_data"), "data", "osoby.py")
-    zapis([dict(z, klic="krest_bez_data", datum="") if z["klic"] == krest else z for z in zaz], "data", "zaznamy.json")
+    check("zápis označený jako cizí (křest dítěte) projde", kod == 0, out)
+    zapis({"bez_roku_narozeni": [k // 2 if k > 1 else k * 2]}, "web", "soukromi.json")
+    zapis(cti("data", "osoby.py") + f"\nSAME[{k}] = {k // 2 if k > 1 else k * 2}\n", "data", "osoby.py")
     kod, out = export("--nasazeni")
-    check("zápis bez data: export skončí chybou", kod != 0 and "bez_roku_narozeni" in out, out)
+    check("zápis u téže osoby pod jiným číslem: chyba", kod != 0 and krest in out, out)
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 print(f"\n{sum(vysledky)} z {len(vysledky)} správně")

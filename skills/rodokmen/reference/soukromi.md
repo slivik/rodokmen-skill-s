@@ -31,7 +31,8 @@ Zeptej se na to při prvním zveřejnění a rozhodnutí zapiš sem, ne do dat (
  "presmerovat": {"/osoba/stara-adresa": "/osoba/nova-adresa/"}
 }
 ```
-- `bez_roku_narozeni`: čísla osob; rok zmizí i z adresy stránky a z vějíře. `osoby_fakta_bez`: vynechá fakta osob s tímto textem.
+- `bez_roku_narozeni`: čísla osob; rok zmizí i z adresy stránky a z vějíře. Má-li osoba u sebe zápis o narození, export se
+  zastaví: vlastní zápis odeber z `r`, zápis o někom jiném (křest jejího dítěte) po kontrole přidej do `zapisy_jinych` (seznam klíčů). `osoby_fakta_bez`: vynechá fakta osob s tímto textem.
 - `bez_obrazku_svazky`: začátky klíčů svazků, ze kterých zápis na web smí, ale obrázek ne. U jednoho svazku totéž
   `"obrazek_na_web": false` ve `svazky.json`. **Pro FamilySearch to nastav vždy** (podmínky dovolují jen osobní použití).
 - `nahradit`: cesta od `data/`. Když se text v datech změní, export skončí chybou – uprav náhradu.
