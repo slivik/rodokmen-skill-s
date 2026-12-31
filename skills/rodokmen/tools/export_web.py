@@ -89,7 +89,7 @@ def load_people():
         cisla = [x for x in {k, hlavni, *(a for a, b in ns["SAME"].items() if b == hlavni)} if x in ns["P"]]
         jeji = {r for x in cisla for r in ns["P"][x].get("r", [])}
         # čí zápis je, se z dat spolehlivě nepozná (křest dítěte bývá i u rodiče) – rozhodne člověk
-        jinych = {r for x in cisla for r in soukromi().get("zapisy_jinych", {}).get(str(x), [])}   # platí jen pro tuto osobu
+        jinych = {r for x in [*cisla, "*"] for r in soukromi().get("zapisy_jinych", {}).get(str(x), [])}   # platí jen pro tuto osobu
         krest = [z["klic"] for z in jload("zaznamy.json", []) if z.get("druh") == "N" and z["klic"] in jeji
                  and z["klic"] not in jinych and z["klic"] not in soukromi().get("bez_zapisu", [])]
         if krest:   # datum by ukázal zápis, jeho název i přepis
@@ -363,16 +363,17 @@ def main():
                      "(azbuka a samotné symboly nejdou, diakritika nevadí). Zvolte s uživatelem jinou odpověď.")
         sys.exit("CHYBA: v data/web.json není odpověď na přihlašovací otázku – web by byl otevřený komukoli.\n"
                  "Nastavte prihlaseni.odpoved nebo heslo v data/heslo_webu.txt, případně (jen když to opravdu chcete) prihlaseni.otevreny: true.")
-    docs_cfg = jload("dokumenty.json", [])
+    docs_cfg = [d for d in jload("dokumenty.json", []) if d["img"] not in soukromi().get("bez_zapisu", [])]
     recs = {r["key"]: r for r in record_rows()}
-    if soukromi().get("bez_roku_narozeni"):   # zápis u nikoho neuvedený může být právě o skryté osobě
-        uvedene = {r for p in list(P.values()) + list(SIDE) for r in p.get("r", [])}
+    if soukromi().get("bez_roku_narozeni"):   # čí nedávný zápis je, z dat nejde poznat (může viset u příbuzného) – potvrdí člověk
         letos = __import__("datetime").date.today().year
-        volne = [k for k, r in recs.items() if r["kind"] == "N" and k not in uvedene
+        potvrzene = soukromi().get("zapisy_jinych", {}).get("*", [])
+        volne = [k for k, r in recs.items() if r["kind"] == "N" and k not in potvrzene
                  and all(letos - int(y) < 110 for y in re.findall(r"\d{4}", str(r["date"])))]
         if volne:
-            sys.exit(f"CHYBA: zápis o narození {', '.join(volne)} není u žádné osoby a mohl by prozradit skrytý rok. Přiřaď ho "
-                     "osobě (pole r), nebo ho přidej do web/soukromi.json → bez_zapisu.")
+            sys.exit(f"CHYBA: zápis o narození {', '.join(volne)} je z posledních 110 let nebo bez data a mohl by prozradit "
+                     "skrytý rok. Je-li o skryté osobě, přidej ho do web/soukromi.json → bez_zapisu, jinak do "
+                     'zapisy_jinych: {"*": ["klíč zápisu"]}.')
 
     slugs, used = {}, set()
     for k in sorted(P):

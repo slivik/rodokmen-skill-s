@@ -33,7 +33,9 @@ Zeptej se na to při prvním zveřejnění a rozhodnutí zapiš sem, ne do dat (
 ```
 - `bez_roku_narozeni`: čísla osob; rok zmizí i z adresy stránky a z vějíře. Má-li osoba u sebe zápis o narození, export se
   zastaví: vlastní zápis přidej do `bez_zapisu`, zápis o někom jiném (křest jejího dítěte) po kontrole přidej do
-  `"zapisy_jinych": {"2": ["klic_zapisu"]}` (číslo skryté osoby a klíče). `osoby_fakta_bez`: vynechá fakta osob s tímto textem.
+  `"zapisy_jinych": {"2": ["klic_zapisu"]}` (číslo skryté osoby a klíče).
+  Každý zápis o narození z posledních 110 let nebo bez data chce potvrdit také, ať je u kohokoli: `{"*": ["klic_zapisu"]}` = není
+  o nikom skrytém. `osoby_fakta_bez`: vynechá fakta osob s tímto textem.
 - `bez_obrazku_svazky`: začátky klíčů svazků, ze kterých zápis na web smí, ale obrázek ne. U jednoho svazku totéž
   `"obrazek_na_web": false` ve `svazky.json`. **Pro FamilySearch to nastav vždy** (podmínky dovolují jen osobní použití).
 - `bez_zapisu`: klíče zápisů, které na web nejdou vůbec (ani stránka, přepis a obrázek).
