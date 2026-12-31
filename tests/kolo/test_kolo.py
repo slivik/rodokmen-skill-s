@@ -36,6 +36,14 @@ try:
     check("konec kola spustí pauzu a nabídne druhý archiv", "pauza do" in out and "→ PRACUJ: brno" in out, out)
     kod, out = kolo("snimek", "https://digi.archives.cz/da/x")
     check("v pauze snímek ne (archiv poznaný podle adresy)", kod == 3 and "opava – pauza do" in out, out)
+    n("slusne.py", "zastav", "archiv.example.org", "HTTP 403")
+    check("jiný archiv podle adresy: blokace platí", kolo("snimek", "archiv.example.org")[0] == 3)
+    kolo("zkus", "archiv.example.org")
+    check("uživatel to zkusí dřív: snímek projde, skripty stojí dál", kolo("snimek", "archiv.example.org")[0] == 0
+          and "archiv.example.org" in n("slusne.py", "stav")[1])
+    time.sleep(1.1)
+    n("slusne.py", "zastav", "archiv.example.org", "HTTP 403")
+    check("nová blokace archiv zase zastaví", kolo("snimek", "archiv.example.org")[0] == 3)
     kolo("konec", "opava", "--bez-pauzy")
     check("--bez-pauzy: nové kolo hned", kolo("snimek", "opava")[0] == 0)
     kolo("konec", "brno")            # pauza 0,6 s

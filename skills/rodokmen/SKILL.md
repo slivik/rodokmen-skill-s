@@ -167,7 +167,7 @@ pro každý web pro všechny procesy na počítači.
   mobilní data), řekni to uživateli a dělej jinou práci. Stav: `slusne.py stav`. `slusne.py odblokuj` jen když víš, že šlo o tvou chybu (špatná adresa).
 - **Výpadky** (večer a v noci, údržba, prošlý certifikát): nástroj hlásí „neodpovídá“ a brzda po 3 neúspěšných
   spojeních za sebou web zastaví. Přepni na jiný archiv nebo práci. Kontrolu certifikátu nikdy nevypínej, na prošlý jen počkej.
-- **V prohlížeči se pracuje v kolech a hlídá je `tools/kolo.py`:** před každým dalším snímkem `kolo.py snimek <archiv>`, nejvýš
+- **V prohlížeči se na každém archivu pracuje v kolech a hlídá je `tools/kolo.py`:** před každým dalším snímkem `kolo.py snimek <archiv>`, nejvýš
   **5 snímků na archiv**, pak zápis do dat, `kolo.py konec <archiv>` a **10 minut pauza** pro ten archiv. V pauze pracuj na jiném
   archivu, každý má vlastní kartu. Celý postup: **`reference/samostatny_rezim.md`** – přečti ho před první prací v prohlížeči.
 - **Klikej jako člověk:** v uživatelově Chromu (Claude in Chrome), jeden snímek po druhém, mezi kroky výslovné čekání (`wait`
@@ -176,7 +176,8 @@ pro každý web pro všechny procesy na počítači.
 - **„Pokračuj sám“ = samostatný režim:** kola za sebou do zadaného času nebo limitu, po každém commit, web se nenasazuje. Jen na
   výslovný pokyn uživatele (`samostatny_rezim.md`).
 - **Ověření „nejsem robot“:** neprojde-li samo, čekej na uživatele (`kolo.py ceka <archiv>`) a pracuj jinde. **Blokace**
-  (403, 429, „příliš mnoho požadavků“): přestaň, `slusne.py zastav <web> "důvod"`, archiv hodinu stojí. Obojí řekni uživateli.
+  (403, 429, „příliš mnoho požadavků“): přestaň, `slusne.py zastav <web> "důvod"`, doporučená přestávka je hodina;
+  uživatel ji může zkrátit (`kolo.py zkus <archiv>`), ty ne. Obojí mu řekni.
   Když nejde ani prohlížeč, ať uživatel snímek uloží sám do `pracovni/` a pošle adresu stránky (pro `odkaz`).
 - **Na jeden archiv nejvýš jeden pomocník.** Víc projektů na jednom počítači má jednu IP adresu.
 - **Mezipaměť obrázků:** co se stáhne přes brzdu, uloží se a příště se vezme z disku (`tools/cache.py`, společná pro

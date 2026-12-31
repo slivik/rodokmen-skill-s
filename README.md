@@ -197,7 +197,7 @@ tady v repozitáři.
   zamítne. Sám nic nestahuje
   ani nikam neposílá. Vypnete ho příkazem `novy_projekt.py <projekt> --bez-hlidace`.
 - **Brzda proti zablokování archivem.** Archivy blokují IP adresu po sérii rychlých dotazů. Nástroje proto mají
-  společný limit pro každý web (`tools/slusne.py`) a po varování archivu se zastaví, v prohlížeči na hodinu. Projekt má
+  společný limit pro každý web (`tools/slusne.py`) a po varování archivu se zastaví. V prohlížeči doporučuje hodinu, zkrátit ji můžete vy. Projekt má
   v `.claude/settings.json` zakázané přímé `curl` a `wget`, stahuje se jen přes brzdu.
 - **Kam skripty sahají:** zapisují do složky projektu rodokmenu (stažené snímky, mezivýsledky, web).
   Výjimkou jsou dočasné soubory systému, stav brzdy (pár malých souborů v `~/.cache/rodokmen_slusne`, na Windows

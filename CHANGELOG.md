@@ -12,7 +12,7 @@ První samostatná verze. Vychází z [rodokmen-skill](https://github.com/sarson
 u starších verzí níže patří do původního repozitáře. Formát dat se nemění.
 
 **Nové**
-- Práce v prohlížeči v kolech: nejvýš 5 snímků na archiv, zápis, 10 minut pauza. Počítá to nový nástroj `kolo.py`.
+- Práce v prohlížeči v kolech, pro jakýkoli archiv: nejvýš 5 snímků na archiv, zápis, 10 minut pauza. Počítá to nový nástroj `kolo.py`.
 - Víc archivů najednou: v pauze jednoho se pracuje v dalším, každý má vlastní kartu.
 - Samostatný režim: na pokyn pokračuje Claude sám do zadané hodiny nebo podílu týdenního limitu, po každém kole ukládá.
 - Web: víc příběhů s rozcestníkem, heslo uložené mimo git, `web/soukromi.json` (co na web nepatří) s kontrolou před každým
@@ -22,8 +22,8 @@ u starších verzí níže patří do původního repozitáře. Formát dat se n
 
 **Změněná pravidla**
 - Výchozí prohlížeč je Claude in Chrome, Playwright je náhrada.
-- Ověření „nejsem robot“: když neprojde samo, čeká se na uživatele. Blokace v prohlížeči zastaví archiv na hodinu, ne na celý
-  den; po třetí za den rozhoduje uživatel. Zůstává, že se blokace neobchází.
+- Ověření „nejsem robot“: když neprojde samo, čeká se na uživatele. Blokace v prohlížeči zastaví archiv doporučeně na hodinu, ne na
+  celý den, a uživatel to může zkusit dřív (`kolo.py zkus`); po třetí za den rozhoduje uživatel. Zůstává, že se blokace neobchází.
 - Výřezy zápisů aspoň 1400 px na šířku.
 
 **Opravy**

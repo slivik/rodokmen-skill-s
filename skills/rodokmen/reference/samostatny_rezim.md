@@ -1,7 +1,9 @@
 # Kola a samostatný režim
 
 Postup vyzkoušený na 64 kolech za sebou (ZA Opava, MZA Brno a FamilySearch, prosinec 2026): pár snímků, zápis, pauza
-a znovu. Platí pro archivy, které se čtou **v prohlížeči uživatele** (Claude in Chrome). Jeden pokyn „pokračuj“ = jedno kolo;
+a znovu. Platí pro **každý archiv nebo
+portál, který se čte v prohlížeči uživatele** (Claude in Chrome), i pro ten, který v `portaly.md` ještě není – v `kolo.py` ho zadej
+adresou webu. Zvláštnosti jednotlivých archivů jsou v `portaly.md`. Jeden pokyn „pokračuj“ = jedno kolo;
 samostatný režim = kola za sebou, dokud nenastane konec.
 
 ## Jedno kolo
@@ -37,7 +39,7 @@ Pauza platí pro archiv, ne pro tebe. Když jde pracovat na více archivech, st�
 - kdy skončíš, a že po každém kole uložíš práci do gitu; web se nenasazuje.
 
 Souhlas zapiš do `STAV.md` → „Samostatný režim“ (datum, archivy, konec), ať se neptáš znovu. Pak:
-1. `python3 -I tools/kolo.py zacni opava brno familysearch --do 02:00 --limit 75` (bez `--do` do limitu nebo do odvolání;
+1. `python3 -I tools/kolo.py zacni opava brno digi.example.cz --do 02:00 --limit 75` (bez `--do` do limitu nebo do odvolání;
    `--snimku` a `--pauza` jen na přání uživatele).
 2. Dělej kola podle posledního řádku `kolo.py stav`: `PRACUJ` → kolo na volném archivu, `ZAPIŠ` → dopsat a uzavřít,
    `ČEKEJ` → `kolo.py cekej` na pozadí (`run_in_background`), `ČEKÁ NA UŽIVATELE` → napiš mu a dělej práci bez archivu, `KONEC`.
@@ -52,8 +54,8 @@ Souhlas zapiš do `STAV.md` → „Samostatný režim“ (datum, archivy, konec)
 ## Ověření, blokace, výpadky
 | Co vidíš | Co udělat |
 |---|---|
-| ověření „nejsem robot“ (Radware, ALTCHA) | počkej až 30 s, často projde samo a pokračuješ. Neprojde-li, na nic v něm neklikej: `kolo.py ceka <archiv> "ověření"`, napiš uživateli, ať ho v té kartě vyřeší, a pracuj jinde. Až řekne, že je hotovo: `kolo.py overeno <archiv>` |
-| blokace: 403, 429, „zablokováno“, „příliš mnoho požadavků“ | hned přestaň: `slusne.py zastav <web> "důvod"`. Archiv **hodinu** stojí, pak zkus jeden snímek. Přijde-li blokace potřetí za den, nech archiv být, dokud nerozhodne uživatel |
+| ověření „nejsem robot“ (Radware, ALTCHA a jiné) | počkej až 30 s, často projde samo a pokračuješ. Neprojde-li, na nic v něm neklikej: `kolo.py ceka <archiv> "ověření"`, napiš uživateli, ať ho v té kartě vyřeší, a pracuj jinde. Až řekne, že je hotovo: `kolo.py overeno <archiv>` |
+| blokace: 403, 429, „zablokováno“, „příliš mnoho požadavků“ | hned přestaň: `slusne.py zastav <web> "důvod"`. Doporučená přestávka je **hodina**, pak zkus jeden snímek. Uživatel to může chtít zkusit dřív: `kolo.py zkus <archiv>`; sám ji nezkracuj. Přijde-li blokace potřetí za den, nech archiv být, dokud nerozhodne uživatel |
 | 503 | část dlaždic jednoho snímku a stránka jinak žije = příliš mnoho dlaždic naráz: zmenši přiblížení, počkej 20 s, jednou zkus znovu. Celá stránka nebo opakovaně = blokace |
 | 410, starý obrázek u nového čísla | vypršel odkaz (MZA asi po 30 minutách): jednou obnov stránku (F5) |
 | „relace vypršela“, dotaz na pokračování | potvrď, knihu otevři znovu trvalým odkazem |

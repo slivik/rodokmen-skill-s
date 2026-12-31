@@ -13,6 +13,8 @@ Použití (z kořene projektu):
                                       sám řekne, ať se pokračuje hned)
   kolo.py ceka <archiv> [důvod]       ověření „nejsem robot“ samo neprošlo: archiv stojí, dokud ho nevyřeší uživatel
   kolo.py overeno <archiv>            uživatel ověření vyřešil, dá se pokračovat
+  kolo.py zkus <archiv>               uživatel chce po blokaci zkusit archiv dřív než za hodinu (jen v prohlížeči; skripty
+                                      stojí dál). Nová blokace archiv zase zastaví
   kolo.py stav                        co je volné, co má pauzu a do kdy; poslední řádek říká, co dělat dál
   kolo.py cekej                       spí, dokud se neuvolní první archiv (spusť na pozadí), pak vypíše stav
 Samostatný režim (jen na výslovný pokyn uživatele):
@@ -20,8 +22,8 @@ Samostatný režim (jen na výslovný pokyn uživatele):
                                       archivy, konec, při kolika % týdenního limitu skončit, snímků na kolo, minut pauzy
   kolo.py skonci                      konec samostatného režimu
 
-Archiv: opava (digi.archives.cz), brno (mza.cz), familysearch, trebon, praha (eBadatelna), ahmp, nebo adresa webu.
-Blokaci (403/429/503, „zablokováno“) zapiš brzdě: slusne.py zastav <web> "důvod" – archiv pak hodinu stojí i tady.
+Archiv: opava (digi.archives.cz), brno (mza.cz), familysearch, trebon, praha (eBadatelna), ahmp; jakýkoli jiný archiv adresou webu.
+Blokaci (403/429/503, „zablokováno“) zapiš brzdě: slusne.py zastav <web> "důvod" – archiv pak stojí i tady, doporučeně hodinu.
 Stav je společný pro celý počítač (jedna IP adresa) ve složce brzdy, soubor kola/kola.json.
 """
 import json, os, sys, time
@@ -116,8 +118,8 @@ def prekazka(d, k, web, pocitat):
     if a.get("ceka"):
         return f"čeká na uživatele: {a['ceka']} (od {a.get('ceka_od', '?')})", None
     stop = slusne._nacti(slusne._cesta(slusne._skupina(web)[0])).get("stop", 0)
-    if stop > ted:
-        return f"zastavený brzdou do {cas(stop)}", stop
+    if stop > ted and stop > a.get("zkus_pres", 0):
+        return f"zastavený brzdou do {cas(stop)} (uživatel může říct dřív: kolo.py zkus {k})", stop
     if a.get("pauza_do", 0) > ted:
         return f"pauza do {cas(a['pauza_do'])}", a["pauza_do"]
     limit = nastaveni(d)[0]
@@ -229,6 +231,18 @@ def overeno(nazev):
     return stav()
 
 
+def zkus(nazev):
+    k, web, _, _ = archiv(nazev)
+    with Stav() as d:
+        stop = slusne._nacti(slusne._cesta(slusne._skupina(web)[0])).get("stop", 0)
+        if stop <= time.time():
+            print(f"{k}: žádná blokace zapsaná není.")
+        else:
+            d["archivy"].setdefault(k, {})["zkus_pres"] = stop   # platí jen pro tuhle stopku, další archiv zase zastaví
+            print(f"{k}: otevři jeden snímek. Odmítne-li ho archiv, znovu slusne.py zastav.")
+    return stav()
+
+
 def cislo(volby, jmeno, vychozi, od, do):
     if jmeno not in volby:
         return vychozi
@@ -282,7 +296,7 @@ def main(a):
         print(__doc__.strip())
         return 0
     prikaz, zb = a[0], a[1:]
-    if prikaz in ("snimek", "konec", "ceka", "overeno") and not zb:
+    if prikaz in ("snimek", "konec", "ceka", "overeno", "zkus") and not zb:
         sys.exit(f"kolo.py {prikaz} <archiv> – viz kolo.py --help")
     if prikaz == "snimek":
         return snimek(zb[0], " ".join(zb[1:]))
@@ -292,6 +306,8 @@ def main(a):
         return ceka(zb[0], " ".join(zb[1:]))
     if prikaz == "overeno":
         return overeno(zb[0])
+    if prikaz == "zkus":
+        return zkus(zb[0])
     if prikaz == "zacni":
         return zacni(zb)
     if prikaz in ("stav", "cekej", "skonci") and not zb:
