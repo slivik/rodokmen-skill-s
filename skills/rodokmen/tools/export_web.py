@@ -48,6 +48,9 @@ def soukromi():
             sys.exit(f"CHYBA: web/soukromi.json – neznámé pole {', '.join(sorted(set(_soukromi) - znama))}")
         if set(_soukromi.get("bez_stranek", [])) - {"denik", "dotazy"}:
             sys.exit("CHYBA: web/soukromi.json – bez_stranek umí jen „denik“ a „dotazy“")
+        jinych = _soukromi.get("zapisy_jinych", {})
+        if not isinstance(jinych, dict) or not all(isinstance(v, list) for v in jinych.values()):
+            sys.exit('CHYBA: web/soukromi.json – zapisy_jinych má tvar {"číslo osoby": ["klíč zápisu"]}')
     return _soukromi
 
 
@@ -84,12 +87,13 @@ def load_people():
         cisla = [x for x in {k, hlavni, *(a for a, b in ns["SAME"].items() if b == hlavni)} if x in ns["P"]]
         jeji = {r for x in cisla for r in ns["P"][x].get("r", [])}
         # čí zápis je, se z dat spolehlivě nepozná (křest dítěte bývá i u rodiče) – rozhodne člověk
+        jinych = {r for x in cisla for r in soukromi().get("zapisy_jinych", {}).get(str(x), [])}   # platí jen pro tuto osobu
         krest = [z["klic"] for z in jload("zaznamy.json", []) if z.get("druh") == "N" and z["klic"] in jeji
-                 and z["klic"] not in soukromi().get("zapisy_jinych", [])]
+                 and z["klic"] not in jinych]
         if krest:   # datum by ukázal zápis, jeho název i přepis
             sys.exit(f"CHYBA: web/soukromi.json – osoba {k} má být bez roku narození, ale má u sebe zápis o narození "
                      f"({', '.join(krest)}). Je-li o ní, odeber ho z pole r. Je-li o někom jiném (křest dítěte), "
-                     "přidej jeho klíč do zapisy_jinych.")
+                     f'přidej do zapisy_jinych: {{"{k}": ["klíč zápisu"]}}.')
         for x in cisla:
             ns["P"][x]["y"] = ""
             ns["P"][x]["f"] = [f for f in ns["P"][x]["f"] if not f.lstrip().startswith("*")]
