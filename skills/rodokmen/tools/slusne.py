@@ -11,7 +11,7 @@ Archivy blokují IP adresu po sérii rychlých dotazů (MZA, ZA Opava…). Nást
   python3 -I tools/slusne.py stav                                  -> limity a zastavené weby
   python3 -I tools/slusne.py odblokuj [web]                        -> zrušit stopku (jen když víš, proč nastala)
   python3 -I tools/slusne.py zastav <web|adresa> [důvod]           -> zapsat stopku ručně (archiv odmítl prohlížeč:
-                                                                      403/429/503) – zastaví i skripty a nástroje
+                                                                      403/429/503) – hodinu stojí i skripty a nástroje
 
 Pravidla (pro každý web zvlášť, společně pro všechny procesy i projekty na počítači – mají jednu IP adresu):
   - dotazy (stránky, hledání, API) nejvýš 1 za 2 s (ZA Opava a digi.nacr.cz 1 za 4 s, Porta fontium a Slovakiana 1 za 10 s i snímky),
@@ -20,6 +20,7 @@ Pravidla (pro každý web zvlášť, společně pro všechny procesy i projekty 
   - po odpovědi 429/503 (u dotazu i 403), po stránce „zablokováno“ nebo po 3 nepovedených spojeních za sebou
     se web zastaví pro všechny procesy a nástroj hned skončí (kód 3). Nic se neopakuje, nic se neobchází.
     Stopka trvá 30 minut, při druhém odmítnutí webu během 24 h 2 hodiny, při třetím a dalším 8 hodin.
+    Ruční stopka (zastav – odmítnutý prohlížeč uživatele) trvá vždy 1 hodinu.
   - curl, python a bash spuštěné z Pythonu (subprocess) jdou taky přes brzdu.
   - MZA Brno (mza.cz) skripty nepovoluje: skriptem jen hledání knih (…/actapublica/matrika/hledani…,
     1 dotaz za 4 s), detail knihy a snímky jen v prohlížeči. Jiná adresa MZA nástroj hned ukončí (kód 3).
@@ -28,7 +29,7 @@ Pravidla (pro každý web zvlášť, společně pro všechny procesy i projekty 
   - SOA Praha (soapraha.cz, eBadatelna) nástroj od 2. 11. 2026 zakazuje (robots.txt): skripty nic, jen prohlížeč.
   - ZA Opava (archives.cz) od 11/2026 skripty nepouští (robots.txt, obrázky 403/404): skripty nic, jen prohlížeč.
 localhost, vlastní web (Netlify, Cloudflare), GitHub a npm se nebrzdí. V prohlížeči (Playwright, Claude in Chrome) brzda neplatí –
-tam aspoň 10 s mezi stránkami, žádné souběžné dotazy ani smyčky přes celé svazky (SKILL.md, Šetrně k archivům).
+tam platí kola po 5 snímcích, které hlídá tools/kolo.py (SKILL.md, Šetrně k archivům).
 Stav je v ~/.cache/rodokmen_slusne/ (Windows %LOCALAPPDATA%\\rodokmen_slusne), jen malé soubory JSON.
 """
 import http.client, io, json, os, re, shutil, socket, subprocess, sys, tempfile, threading, time
@@ -85,6 +86,7 @@ VOLNE = ("localhost", "127.0.0.1", "::1", "0.0.0.0", "netlify.app", "netlify.com
          "githubusercontent.com", "npmjs.org", "pypi.org", "pythonhosted.org")
 UA = "Mozilla/5.0 (rodokmen)"           # jak se představuje slusne.py curl (stejně jako nástroje)
 STOPKY = (30 * 60, 2 * 3600, 8 * 3600)   # stopka po 1., 2. a 3. (i každém dalším) odmítnutí webu během OKNO
+STOPKA_PROHLIZEC = 3600                  # ruční stopka (zastav): archiv odmítl prohlížeč, ve kterém kliká i uživatel
 OKNO = 24 * 3600
 BAN_TEXT = {"archives.cz": re.compile(rb"zablokov[a\xc3\xa1]n|byl[a ]+zablokov|blocked", re.I)}
 OBRAZEK_RE = re.compile(r"\.(jpe?g|png|gif|webp|tiff?|jp2|bmp)(\?|$)|_files/|/tilegroup|/ximage/|zoomify|iipsrv|"
@@ -283,7 +285,8 @@ def pockej(url_nebo_host, obrazek=None):
             raise Zastaveno(KOD)
 
 
-def zastav(host, duvod):
+def zastav(host, duvod, delka=None):
+    """Zastaví web a skončí. delka: pevná délka v sekundách (ruční stopka), jinak podle počtu odmítnutí za OKNO."""
     skupina, _ = _skupina(host)
     if not skupina:
         return
@@ -293,7 +296,7 @@ def zastav(host, duvod):
         ted = time.time()
         if st.get("stop", 0) <= ted:   # už zastavený web = odpověď na souběžný dotaz, ne nové odmítnutí
             odm = [t for t in st.get("odmitnuti", []) if t > ted - OKNO] + [ted]
-            st.update(stop=ted + STOPKY[min(len(odm), len(STOPKY)) - 1], duvod=duvod,
+            st.update(stop=ted + (delka or STOPKY[min(len(odm), len(STOPKY)) - 1]), duvod=duvod,
                       kdy=time.strftime("%Y-%m-%d %H:%M"), odmitnuti=odm, poradi=len(odm))
             _uloz(path, st)
     _ohlas(skupina, st)
@@ -776,13 +779,13 @@ def main(argv):
         return _stav()
     if cmd == "odblokuj":
         return _odblokuj(rest[0] if rest else None)
-    if cmd == "zastav":   # odmítnutí, které brzda sama nevidí (prohlížeč) – stejná stopka jako u skriptů
+    if cmd == "zastav":   # odmítnutí, které brzda sama nevidí (prohlížeč) – stopka na hodinu
         if not rest:
             sys.exit("slusne.py zastav <web nebo adresa> [důvod], např. zastav ebadatelna.soapraha.cz \"HTTP 403 v prohlížeči\"")
         web = urlsplit(rest[0] if "//" in rest[0] else "//" + rest[0]).hostname
         if not _skupina(web)[0]:
             sys.exit(f"slusne: {rest[0]} brzda nehlídá (vlastní web, localhost…) – není co zastavit")
-        zastav(web, "ručně: " + (" ".join(rest[1:]) or "archiv odmítl prohlížeč"))
+        zastav(web, "ručně: " + (" ".join(rest[1:]) or "archiv odmítl prohlížeč"), STOPKA_PROHLIZEC)
     if cmd == "curl":
         return _curl(rest)
     if cmd in ("bash", "sh"):
