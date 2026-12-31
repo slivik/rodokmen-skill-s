@@ -17,7 +17,7 @@ pak konec `research_log.md` a sekci „Rozpracováno“.
 | `data/zvyrazneni.json` | Rámečky – které místo výřezu čteme. |
 | `data/research_log.md` | Deník VŠECH hledání, i neúspěšných. |
 | `data/udaje_od_rodiny.md` | Co řekla rodina, rodinné dokumenty. |
-| `data/zajimavosti.md`, `data/pribeh.md` | Texty na web. |
+| `data/zajimavosti.md`, `data/pribeh.md`, `data/pribehy/` | Texty na web. |
 | `data/archivni_dotazy.md` | Co by šlo zjistit jen v archivu. |
 | `data/mista.json`, `data/dokumenty.json`, `data/web.json` | Mapa, rodinné fotky a dokumenty, nastavení webu. |
 | `vyrezy/`, `zdroje/` | Výřezy zápisů pro web (1800 px) a v plném rozlišení. |
@@ -32,6 +32,13 @@ pak konec `research_log.md` a sekci „Rozpracováno“.
 4. Nejistá čtení označím (?) – nic nedomýšlím.
 5. Ke každému novému zápisu: výřez (`tools/vyrez.py`), rámeček (`tools/ramecek.py`) a přepis s překladem.
 6. Po změně dat spustím `python3 -I tools/kontrola.py`.
+
+## Samostatný režim
+- (zatím nepovolen; po souhlasu uživatele sem: datum, archivy, konec v kolik nebo při kolika % limitu)
+
+## Další větve (příbuzní, na které jde navázat)
+| Kdo a od koho | Ves, čp. | Kniha, snímek | Další krok |
+|---|---|---|---|
 
 ## Rozpracováno (aktualizovat průběžně)
 - (zatím nic)

@@ -19,6 +19,16 @@ Adresy u nevyzkoušených portálů ověř při prvním použití (portály se m
 (Matricula pro Rakousko/Německo, Geneteka pro Polsko, FamilySearch a Slovakiana pro Slovensko) a níže. Hroby na Slovensku
 (i na několika českých hřbitovech) najde `tools/cintoriny.py`, viz oddíl Hroby a hřbitovy.
 
+**Čtení v prohlížeči** (SOA Praha, Třeboň, AHMP, MZA, ZA Opava, FamilySearch): **Claude in Chrome** v uživatelově Chromu
+(`/chrome`), v kolech podle `samostatny_rezim.md`. Uživatel je tam přihlášený, může sám kliknout a vyřešit ověření. Playwright je
+náhrada, když Chrome nejde (umí uložit snímek do souboru); ZA Opava ho nepustí.
+- **Snímek zápisu:** přibliž ho na šířku okna, počkej na doostření a ulož `computer` → `zoom` s `region` a `save_to_disk`, pak
+  soubor z výsledku zkopíruj do `pracovni/` a dál `vyrez.py`. Stačí jeden záběr široký asi 1400 px; víc záběrů skládej jen
+  u zápisu, který se na šířku okna nevejde čitelně.
+- **Okno** aspoň 1400×900. Lišta „ladí tento prohlížeč“ po připojení Clauda okno zmenší a snímek se překreslí: nezavírej ji,
+  počkej 20–30 s a čti až pak; ostrý záběr hned ulož.
+- **Po každém přechodu ověř obsah** (rok, první jméno), ne číslo v poli – starý obrázek někdy zůstane pod novým číslem.
+
 **Claude in Chrome – výstup JavaScriptu** (platí pro všechny portály):
 - Výstup, který obsahuje adresu s parametry (`?`, `&`, `=`) nebo dlouhý hex, rozšíření zahodí jako
   „[BLOCKED: Cookie/query string data]“. Vracej jen cestu (`location.pathname`, `new URL(a.href).pathname`) a hodnoty
@@ -54,8 +64,7 @@ Adresy u nevyzkoušených portálů ověř při prvním použití (portály se m
 ## SOA Třeboň (digi.ceskearchivy.cz) – jen v prohlížeči
 - **Od 2. 11. 2026 archiv nástroj odmítá** (HTTP 403 podle User-Agentu „rodokmen“), `trebon.py` je odstraněn a brzda
   skripty na digi.ceskearchivy.cz zastaví. Neobcházej to (jiný User-Agent, vlastní skript). Matriky čti v prohlížeči
-  (nejlépe Playwright) stejně jako u MZA: přiblížit zápis, uložit snímek obrazovky, `vyrez.py`. Tempo aspoň 10 s mezi
-  stránkami, výslovným krokem čekání (SKILL.md, Šetrně k archivům), jen stránky, které čteš, žádní pomocníci; záložku
+  (Čtení v prohlížeči výše). Záložku
   NÁHLEDY (asi 15 miniatur naráz) otevírej jen výjimečně. Bez prohlížeče ať pošle snímky
   obrazovky uživatel.
 - **Čti vždy v přiblížení**, z úvodního pohledu (~25 %) se rukopis čte chybně a „v knize nic není“ z něj neplatí. Snímek
@@ -136,15 +145,13 @@ Adresy u nevyzkoušených portálů ověř při prvním použití (portály se m
 
 ## SOA Praha (eBadatelna, ebadatelna.soapraha.cz) – jen v prohlížeči
 - **Od listopadu 2026 archiv omezuje i automatizovaný provoz** (oznámení na úvodní stránce: „automatizované bezpečnostní
-  opatření a limity“). Čtení v prohlížeči tempem člověka dál funguje (ověřeno 13. 11. 2026 v Playwrightu). Narazíš-li
+  opatření a limity“). Čtení v prohlížeči tempem člověka dál funguje (ověřeno 13. 11. 2026). Narazíš-li
   na stránku s omezením, „Forbidden“ nebo snímek, který se nenačte, skonči: `python3 -I tools/slusne.py zastav
   ebadatelna.soapraha.cz "omezení v prohlížeči"` a čtení předej uživateli.
 - **Od 2. 11. 2026 archiv nástroj zakazuje** (robots.txt „User-agent: rodokmen – Disallow: /“, HTTP 403),
   `ebadatelna.py` stahovat nesmí (fungují `link`, `a-link` a `snimek` ze snímků uložených z prohlížeče) a brzda
   skripty na soapraha.cz zastaví. Neobcházej to (jiný User-Agent, vlastní skript, fetch). Matriky čti v prohlížeči
-  (nejlépe Playwright).
-  Tempo aspoň 10 s mezi stránkami, výslovným krokem čekání (SKILL.md, Šetrně k archivům), jen stránky, které čteš,
-  žádní pomocníci. Bez prohlížeče
+  (Čtení v prohlížeči výše). Bez prohlížeče
   ať pošle snímky obrazovky uživatel.
 - Hledání: Matriky → pole „lokalita“ vyplň obcí bez posledního písmene (`browser_type`) a poslední písmeno napiš
   se `slowly` (teprve to ukáže našeptávač; psaní po písmenech do prázdného pole se připojí k textu „lokalita“). Vyber
@@ -199,8 +206,7 @@ z 25. 8. 2026); nástroje pak skončí hláškou. Do té doby:
 a pasti: `vysledekDetail` přímou adresou, `showZoomifySeparate`, tlačítko „Uložit obrázek“ nefunguje). Nástroje
 nepouští (robots.txt „Disallow: /“, ochrana proti robotům). Úvodní stránka má stejné upozornění na automatizované
 prohlížení jako ZA Opava – platí tamní odstavec **Podmínky archivu** (vysvětli uživateli, nech rozhodnout jeho;
-jinak čte uživatel sám a posílá snímky obrazovky). Pracuj v **Claude in Chrome** tempem člověka, jen snímky, které
-čteš, žádné dávky ani pomocníci; ověření v Chromu uživatele obvykle proběhne bez CAPTCHY (24. 11. 2026).
+jinak čte uživatel sám a posílá snímky obrazovky). Pracuj v **Claude in Chrome** v kolech; ověření v Chromu uživatele obvykle proběhne bez CAPTCHY (24. 11. 2026).
 Hledání: dlaždice **Matriky** (nebo „Sbírka matrik“ na úvodní stránce) a obec
 v poli „Místo / Lokalita“; ID snímků a entitu zjistíš jako u ZA Opava. Čti ze **snímku obrazovky přiblíženého
 zápisu**; celý snímek složí `cache.py z-chromu` (dlaždice z `digi-images.ahmp.cz` drží Chrome jen **1 hodinu** –
@@ -263,20 +269,23 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
 - Pozor na hranici: obce na Litovelsku a Olomoucku patří pod **ZA Opava**, ne pod MZA Brno.
 - **Bez prohlížeče to nejde.** Badatelna `https://digi.archives.cz/da/` (stará adresa matriky.archives.cz jen přesměruje)
   má ochranu proti robotům (Radware) a nepouští nástroje ani k obrázkům (robots.txt „Disallow: /“, images.archives.cz
-  vrací skriptům 403/404) – `soal_zoomify.py`, curl ani WebFetch, brzda je zastaví. Pracuj jako člověk, jeden
-  snímek po druhém, jen snímky, které čteš.
+  vrací skriptům 403/404) – `soal_zoomify.py`, curl ani WebFetch, brzda je zastaví.
   **Podmínky archivu:** úvodní stránka badatelny uvádí, že aplikace není určena k automatizovanému prohlížení
   a vytěžování dat softwarovými nástroji. Správce skillu to vykládá tak, že jde o hromadné a automatické
   procházení a stahování (skripty, roboti, dávky), ne o čtení jednotlivých snímků, které uživatel vede a jeho
-  asistent v jeho vlastním prohlížeči otevírá na jeho pokyn a jeho tempem. Je to výklad, ne svolení archivu:
+  asistent v jeho vlastním prohlížeči otevírá na jeho pokyn a jeho tempem. Je to výklad, ne svolení archivu (samostatný režim je na hraně, `samostatny_rezim.md`):
   řekni ho uživateli i se zněním oznámení a nech rozhodnout jeho. Když nesouhlasí on, nebo to nechceš dělat ty,
   použij jinou cestu (FamilySearch, nebo čte uživatel sám – viz níže); nikdy neskonči bez ní.
   **Prohlížeč: Claude in Chrome** (uživatel ho připojí příkazem `/chrome`) – v uživatelově Chromu ověření obvykle
   proběhne bez CAPTCHY (24. 11. 2026). **Playwright ne:** od listopadu 2026 ho Radware pozná a po CAPTCHA se
   ověření („Verifying your browser…“) točí donekonečna. **Vestavěný prohlížeč aplikace Claude** archiv odmítne hned
   („Anomaly detected“).
-  Ověření projde jen v kartě v popředí. Okno aspoň 1400×900, v užším se nezobrazí filtry ani snímek. **CAPTCHU**
-  (když přijde, pak zhruba po hodině) **vyřeší uživatel** v okně prohlížeče, ty nikdy.
+  Ověření projde jen v kartě v popředí. V užším okně než 1400 px se nezobrazí filtry ani snímek. Stránka „Ověřujeme, že jste
+  člověk“ (`/da/human/challenge`): když sama neprojde, čeká se na uživatele.
+- **Jen jedna karta.** Karty sdílejí relaci: druhá otevřená kniha přepne i první a změna snímku skončí „Server Exception“.
+  Další kniha = trvalý odkaz v téže kartě.
+- **Pohyb ve snímku:** kolečko přibližuje ke středu okna, ne ke kurzoru, a tažení někdy nefunguje. Posouvej kliknutím do malého
+  náhledu vlevo nahoře. Na snímek jdi přes rozbalovací seznam čísel.
 - **Bez asistovaného prohlížení** (uživatel nechce, Claude in Chrome nemá, nebo to odmítneš): matriky ZA Opava
   jsou i na FamilySearch (níže „Totéž na FamilySearch“), nebo čte uživatel sám – řekni mu svazek (signaturu)
   a číslo snímku, on snímek otevře, přiblíží zápis a pošle snímek obrazovky; ty z něj čteš a zapisuješ jako jindy
@@ -300,10 +309,8 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
   `/da/showZoomifySeparate?imageNumberSeparate=N&myEntityUuid=<entita>&myImageUuid=<uuid>`.
 - **Čtení: snímek obrazovky přiblíženého zápisu** (výchozí, funguje na všech systémech). Na stránce
   `showZoomifySeparate` přibliž zápis `Z.Viewport.zoomAndPanToView(x, y, 0.5)` (souřadnice originálu, rozměr
-  v `Z.imageW`/`Z.imageH`; 1 = plné rozlišení na těžko čitelné místo), počkej 2–3 s, myš odsuň mimo zápis
-  (`hover` na okraj okna – jinak je kurzor v obraze) a ulož oblast zápisu: `computer` → `zoom` s `region` a
-  `save_to_disk` (ostřejší než celý snímek obrazovky). Soubor z výsledku zkopíruj do `pracovni/` a dál `vyrez.py`
-  jako u jiných archivů – přiblížený zápis je zároveň výřez pro web. Dlaždice nestahuj ani neskládej vlastním
+  v `Z.imageW`/`Z.imageH`; 1 = plné rozlišení na těžko čitelné místo) nebo klikáním na + a náhled, počkej 10 s, myš odsuň mimo
+  zápis (`hover` na okraj okna) a ulož oblast (Čtení v prohlížeči výše). Dlaždice nestahuj ani neskládej vlastním
   `fetch`/`new Image()` – to jsou dotazy navíc, které prohlížeč sám nedělá.
 - **Celý snímek (volitelně, z mezipaměti prohlížeče)** – na rejstřík nebo když se ke stránce budeš vracet. Funkční
   stažení badatelna nemá (tlačítko „Uložit obrázek“ u detailu svazku nic neudělá – chyba skriptu archivu
@@ -330,21 +337,14 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
      snímek do mezipaměti a do `pracovni/x.jpg`; dál `vyrez.py`. Hlásí-li chybějící dlaždice, zopakuj krok 2; když
      nepřibudou (jiný prohlížeč, Windows), zůstaň u snímků obrazovky.
   Jen snímky, které čteš, žádné dávky celých svazků ani pomocníci na tomto archivu.
-- **POZOR na blokování**: rychlé dotazy → CAPTCHA, „operace vyhodnoceny jako
-  nestandardní“ nebo „Access blocked“ na 30 minut. Pauza aspoň 10 s mezi stránkami (krok čekání), stránky výsledků neprocházej
-  za sebou a nepouštěj smyčky na pozadí ani dávky celých svazků. **Žádný `fetch`** (na `showZoomify`, permalinky
-  ani nic jiného) – ochrana proti robotům ho zachytí, u permalinků hned napoprvé; čísla a adresy snímků zjišťuj
-  jen běžnou navigací, po jednom.
-  - **Denní limit:** oficiální archiv neuvádí; ze zkušenosti asi **50 snímků** (a 200–300 stránek aplikace) za den.
-    Pak „Server Exception“ v okně snímku, „Přístup zablokován!“ i na úvodní stránce. Po prvním odmítnutí ten den
-    skonči (`python3 -I tools/slusne.py zastav digi.archives.cz "denní limit"`) – druhé odmítnutí blokaci prodlouží.
-    Hlášení uživatelů bývají i nižší (20–40 snímků za 2–3 dny) – počítej s rezervou.
-  - **„Server Exception“ hned po CAPTCHA** (přesměrování přes `/da/human/verify`) limit není: otevři znovu
-    `https://digi.archives.cz/da/` nebo adresu snímku; když to nepomůže, jednou zavři kartu a otevři novou – ověření
-    pak obvykle projde samo. Teprve potom ber chybu jako limit.
+- **Blokování:** rychlé dotazy → CAPTCHA, „operace vyhodnoceny jako nestandardní“, „Access blocked“ na 30 minut. V kolech
+  (5 snímků, 10 minut pauza, 10 s mezi kroky) prošly desítky kol za sebou; bez pauz se archiv zavřel asi po 50 snímcích.
+  Stránky výsledků neprocházej za sebou. **Žádný `fetch`** (ani na `showZoomify` a permalinky) – ochrana ho zachytí hned.
+  - „Server Exception“ hned po ověření (`/da/human/verify`) blokace není: otevři znovu úvodní stránku nebo adresu snímku, když
+    to nepomůže, jednou zavři kartu a otevři novou. „Přístup zablokován!“ i na úvodní stránce blokace je.
 - **Totéž na FamilySearch:** matriky ZA Opava (sbírka „Czech Republic, Church Books, 1552–1981“, signatury
   `217000010-…`) a pozemkové a gruntovní knihy Opavy a Olomouce („Land Records, 1450–1889“) jsou na FamilySearch
-  v plném rozlišení a bez CAPTCHY – dobrá náhrada, když Opava blokuje nebo došel denní limit (postup v oddílu
+  v plném rozlišení a bez CAPTCHY – dobrá náhrada, když Opava blokuje, i druhý archiv do pauzy (postup v oddílu
   FamilySearch níže). Svazek páruj přes „vol. NNNN“ v katalogu FS = inventární číslo ZA Opava (popisky let ve FS bývají
   chybné). **Čísla snímků se liší knihu od knihy** (0, ±1, někde +7 až +8, jinde jiné pořadí listů): před čtením
   z FS porovnej stránku s archivem (folio nebo pagina, rok, aspoň dvě jména), nikdy nepočítej s odhadnutým posunem.
@@ -353,17 +353,17 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
 ## MZA Brno (jižní Morava, Acta Publica) – jen v prohlížeči
 - Portál `https://www.mza.cz/actapublica/`, bez přihlášení. **Od 2. 11. 2026 MZA blokuje stahovací skripty** (ověření
   Altcha, adresy dlaždic s tokenem) a výjimky nedělá. Skriptem jen hledání knih (níže, brzda 1 dotaz za 4 s, jiné
-  adresy MZA brzda zastaví). Snímky jen v jejich prohlížeči: přiblížit zápis a uložit snímek obrazovky. Žádné
-  stahování, `fetch` ani skládání dlaždic, žádní pomocníci. **Prohlížeč: Playwright** (uloží snímek do souboru).
-  **Vestavěný prohlížeč Claude desktop pro MZA nepoužívej** – podle hlášení uživatelů dostává na snímky 403 i po dni
-  pauzy, zatímco běžný prohlížeč projde. Bez Playwrightu ať uživatel otevře snímek ve svém prohlížeči a pošle snímky
+  adresy MZA brzda zastaví). Snímky jen v prohlížeči (Čtení v prohlížeči výše). Žádné
+  stahování, `fetch` ani skládání dlaždic. **Vestavěný prohlížeč Claude desktop pro MZA nepoužívej** – podle hlášení uživatelů dostává na snímky 403 i po dni
+  pauzy, zatímco běžný prohlížeč projde. Bez připojeného Chromu ať uživatel pošle snímky
   obrazovky sám (celá dvoustrana na orientaci, pak přiblížený zápis – kolečko myši, macOS Cmd+Shift+4,
   Windows Win+Shift+S) a ulož je do `pracovni/`.
 - Kniha: `python3 -I tools/slusne.py curl -s "https://www.mza.cz/actapublica/matrika/hledani?typ=obec&search_by_obec=<obec>&page=<n>"`
   → HTML tabulka (číslo knihy, původce, roky N/O/Z, počet snímků, odkaz `matrika/detail/<id>`; číslo knihy ≠ id).
   Výsledky po 20 – projdi i další stránky, než řekneš, že tam obec není. **Výsledek obsahuje knihy všech
   far, které ves kdy měly**, i starou mateřskou faru. Všechny stránky naráz stáhne a do přehledu far zapíše
-  `python3 -I tools/fary.py mza "<ves>"` (jen katalog, do limitu snímků se nepočítá). U velkých far jsou samostatné svazky rejstříků (N/O/Z) – začni jimi. Fary založené
+  `python3 -I tools/fary.py mza "<ves>"` (jen katalog). Vrátí-li katalog 403,
+  brzda zastaví celé mza.cz i pro prohlížeč – proto po dřívějším 403 hledej knihu rovnou na stránce v prohlížeči. U velkých far jsou samostatné svazky rejstříků (N/O/Z) – začni jimi. Fary založené
   kolem 1784 mají starší zápisy v mateřské faře. Ověření na detailu knihy proběhne samo za pár sekund.
 - Detail knihy má „Části matriky“ s rozsahy snímků (narození 1–43, index narozených 43–93, u knih pro víc obcí po obcích).
   Snímek s hledaným rokem odhadni (snímky ÷ roky). Rejstříky uvádějí stranu, ne snímek: přečti čísla stran na 1–2 snímcích
@@ -371,38 +371,21 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
 - **Listuj v otevřené stránce** (`viewer.goToPage(n-1)`, šipky) – návrat na už zobrazený snímek jde z mezipaměti
   prohlížeče a MZA nic nestojí. Stránku neobnovuj a adresu snímku znovu neotvírej: nové načtení dostane nový token
   a stáhne všechny dlaždice znovu.
-- Prohlížeč je OpenSeadragon v proměnné `viewer`: `viewer.goToPage(n-1)`, `viewer.viewport.goHome(true)` a snímek okna
-  (scale css) – rok a měsíc v záhlaví. U nalezeného zápisu odečti z aktuálního snímku okna rohy zápisu a přibliž ho
-  úryvkem (browser_evaluate); pak ulož snímek prvního prvku `.openseadragon-container` v rozlišení zařízení do
-  `pracovni/mza_<kniha>_<snímek>.png` (Playwright ukládá jen do složky projektu) a dál `vyrez.py` jako u jiných portálů:
-  ```js
-  async () => {
-    const [x0, y0, x1, y1] = [145, 435, 595, 500];   // rohy zápisu na snímku okna (CSS px)
-    const vp = viewer.viewport, e = viewer.container.getBoundingClientRect();
-    const P = (x, y) => vp.pointFromPixel(new OpenSeadragon.Point(x - e.left, y - e.top));
-    const a = P(x0, y0), b = P(x1, y1);
-    vp.fitBounds(new OpenSeadragon.Rect(a.x, a.y, b.x - a.x, b.y - a.y), true);
-    await new Promise(ok => setTimeout(ok, 5000));
-    return location.href;
-  }
-  ```
-- Nezobrazuj celou stránku v plném rozlišení (velké okno) – stovky dlaždic naráz a MZA vrací 503. Tempo u MZA aspoň
-  **15 s** mezi snímky, výslovným krokem čekání (SKILL.md, Šetrně k archivům), jen stránky, které opravdu čteš. Když
-  ověření nepustí nebo MZA hlásí chybu, skonči a řekni to uživateli.
-- **Limit: počítej jen s 10–15 snímky denně.** Limit je na IP adresu – sdílí ho všichni ve stejné síti a platí i pro
-  běžný prohlížeč uživatele; každé přiblížení se počítá (stahuje nové dlaždice). Než začneš, vyber s uživatelem snímky,
-  které opravdu potřebuješ (rejstřík, odhad snímku podle let), a do limitu se vejdi.
-- **Blokace snímků (403/429):** stránka i ověření projdou, ale snímek zůstane bílý a dlaždice vrací 403 nebo 429.
-  **Není to pomalé načítání – okamžitě přestaň**, nezkoušej znovu a řekni to uživateli. MZA počítá za delší dobu:
-  blokace může přijít hned na první snímek i po dni klidu. Pauza aspoň celý den, pak zkus nejvýš jeden snímek.
-  **Jinou síť, VPN ani mobilní data po blokaci nikdy** – stopka platí pro archiv, ne pro připojení.
-- Dlaždice vracející **410** není blokace – vypršel token v adrese; stačí znovu otevřít stejnou adresu snímku (`?image=…jp2`).
+- Prohlížeč je OpenSeadragon: přibližuj kolečkem nebo tlačítkem +, posouvej tažením; rok a měsíc jsou v záhlaví. Po přechodu
+  počkej **15 s**. V Playwrightu totéž úryvkem `viewer.goToPage(n-1)`, `viewer.viewport.goHome(true)`
+  a `viewer.viewport.fitBounds(new OpenSeadragon.Rect(x, y, š, v), true)`.
+- Celou stránku v plném rozlišení nezobrazuj – vyžádá si desítky dlaždic naráz. **Část dlaždic 503** (prvních asi 30 projde,
+  zbytek ne) je limit na souběh, ne blokace: přibliž menší část a po 20 s jednou zkus znovu.
+- **410 u dlaždic nebo starý obrázek pod novým číslem** = odkazy po asi 30 minutách vypršely. Obnov stránku (F5) a ověř obsah.
+  Objeví-li se po obnovení ověření ALTCHA, nech ho doběhnout; neprojde-li, čeká se na uživatele.
+- **Blokace (dlaždice 403/429, bílý snímek):** limit je na IP adresu a sdílí ho všichni v téže síti. Bez kol vycházel na 10–15 snímků
+  denně, v kolech po 5 s pauzou 10 minut prošly desítky kol. Co po blokaci: `samostatny_rezim.md` → Ověření, blokace, výpadky.
 - Trvalý odkaz = adresa v prohlížeči `…/matrika/detail/<id>?image=<soubor>.jp2` (soubor končí číslem snímku × 10:
   snímek 16 → `…-00160.jp2`). Svazek do `svazky.json` přes `zapis.py` (Ostatní portály, krok 4).
 - Doména actapublica.eu MZA nepatří (MZA to potvrdila) – nepoužívej ji, jen www.mza.cz/actapublica. Když MZA nejde
   otevřít vůbec od začátku (ještě žádný snímek, typicky přes VPN), ať uživatel zkusí VPN vypnout – po blokaci ne (výše).
 - **Sčítací operáty (1857–1921) nejsou v Acta Publica**, ale v samostatném portálu
-  `https://www.mza.cz/scitacioperaty/digisada/search` – jen v prohlížeči, stejná pravidla jako u matrik; postup
+  `https://www.mza.cz/scitacioperaty/digisada/search` – jen v prohlížeči, stejná pravidla jako u matrik a společná kola; postup
   v `scitani.md` (MZA Brno).
 
 ## Pražské policejní přihlášky 1850–1914 (Národní archiv) – `tools/policie_prihlasky.py`
@@ -433,7 +416,7 @@ jen prvních ~30 zásahů, proto přidávej slova; `detail osobnosti:15` vypíš
 ## Matricula (Rakousko, Bavorsko, Polsko…; data.matricula-online.eu) – `tools/matricula_*.sh`
 - Bez přihlášení. Seznam knih: `…/de/oesterreich/<diecéze>/<farnost>/?page=N`; snímek knihy `…/<id>/?pg=<snímek>`
   (zároveň trvalý odkaz).
-- URL obrázku obsahuje `csrf` a `ctrl` počítané JavaScriptem → je potřeba prohlížeč (Playwright / Claude in Chrome):
+- URL obrázku obsahuje `csrf` a `ctrl` počítané JavaScriptem → je potřeba prohlížeč (Claude in Chrome / Playwright):
   otevři knihu, klikni na stránku (`.docview-pagelink`), URL obrázku vezmi z `performance.getEntriesByType('resource')`
   a stáhni `bash tools/matricula_dl.sh "<url>" pracovni/x.jpg`. Víc stránek: soubor řádků „<snímek> <url>“ → `matricula_batch.sh`.
 - Rejstřík najdeš bez prohlížeče: HTML stránky knihy má seznam `labels` s popisky snímků („04-Index Taufe_0001“).
@@ -456,7 +439,7 @@ jen prvních ~30 zásahů, proto přidávej slova; `detail osobnosti:15` vypíš
   `https://www.familysearch.org/service/search/hr/v2/personas?q.surname=…&q.givenName=…&q.fatherGivenName=…&count=20`
   (`fetch(…, {credentials:'include'})`); výsledky v `entries[].content.gedcomx`.
 - Užitečné na indexy matrik a hroby (BillionGraves, Find a Grave). Výsledek je vodítko – ověř v matrice.
-- Neměň uživateli otevřené karty (po hledání vrať původní adresu). Stránky za Cloudflare neobcházej – ať je uživatel
+- Neměň uživateli otevřené karty, otevři vlastní. Stránky za Cloudflare neobcházej – ať je uživatel
   otevře sám a pošle snímek obrazovky.
 - Snímky filmu (DGS): seznam přes `POST /search/filmdatainfo/image-data` s `{"type":"film-data","args":{"dgsNum":"00…","state":{"i":"0"},"locale":"cs"}}`
   (`images[]` = ARK). Snímek: `https://www.familysearch.org/service/records/storage/deepzoomcloud/dz/v1/<ARK 3:1:…>/$dist`
@@ -477,6 +460,9 @@ jen prvních ~30 zásahů, proto přidávej slova; `detail osobnosti:15` vypíš
   4. **1900–1940:** doklady od rodiny (rodné listy dětí uvádějí i prarodiče), náhrobky a evidence hrobů (Košice:
      gisplan.kosice.sk; cintoriny.sk jen část obcí). Rusíni vedení po 1950 jako pravoslavní mají starší zápisy
      v řeckokatolických knihách.
+- **Procházení filmu v Claude in Chrome (výchozí):** číslo snímku napiš přímo do pole „Image“, počkej 10 s, přibliž a ulož
+  záběr (Čtení v prohlížeči výše). „Unable to Display Image“ bývá výpadek: po půl minutě jednou obnov stránku. Obrázky
+  z FamilySearch na rodinný web nedávej (`soukromi.md`).
 - **Snímek do projektu (Playwright):** nástroje dostanou od FamilySearch 403, snímek vydá jen přihlášený prohlížeč.
   Uživatel se jednou přihlásí v okně Playwrightu (přihlášení zůstane). ARK snímku je v adrese prohlížeče
   (`/ark:/61903/3:1:…`) i ve výsledcích hledání. Nejdřív `python3 -I tools/cache.py najdi <adresa nebo ark>
@@ -495,7 +481,7 @@ jen prvních ~30 zásahů, proto přidávej slova; `detail osobnosti:15` vypíš
   ```
   a `python3 -I tools/cache.py uloz pracovni/fs.json pracovni/fs_<ark>.jpg --nahled pracovni/nahled.jpg` (snímek
   v plném rozlišení do mezipaměti i do `pracovni/`, json smaže). Dál `vyrez.py` jako u jiných archivů.
-- **Bez Playwrightu (Claude in Chrome neumí ukládat do souboru):** ať uživatel snímek stáhne tlačítkem Download
+- **Celý snímek bez Playwrightu:** ať uživatel snímek stáhne tlačítkem Download
   (nebo ho se souhlasem stáhneš ty) – soubor přijde do `~/Downloads` jako `<id snímku>.jpg`, chvíli může mít
   příponu `.tmp`. Přesuň **jen soubor s očekávaným názvem**, nikdy „nejnovější soubor ve Stažených“ (je tam i cizí).
   Žádné vlastní přijímače na localhostu ani jiné obcházení ochran prohlížeče.

@@ -71,4 +71,14 @@ jde později doplnit. `kontrola.py` na to upozorní. Uživateli to nabídni, i k
   rodina používá, a drž ji v celém textu.
 - Poctivě: co nevíme, napiš jako otázku nebo domněnku („nejspíš“, „podle rodiny“). Nic nevymýšlej kvůli plynulosti.
 - Na konci kapitola o dnešku: jen jména a vztahy žijících, bez podrobností.
-- Ostatní rody dostanou svůj prostor na stránkách rodů (popis v `LINES`, `HYPOTEZY`) a v zajímavostech.
+- Ostatní rody dostanou svůj prostor na stránkách rodů (popis v `LINES`, `HYPOTEZY`), v zajímavostech, nebo vlastní příběh.
+
+## Víc příběhů
+Další příběh = `data/pribehy/<rod>.md` se stejnou hlavičkou (`title`, `lead`). Název souboru malými písmeny
+bez diakritiky; shoduje-li se s adresou rodu na webu (`novakovi.md` → `/rod/novakovi/`), objeví se na stránce rodu tlačítko. Od dvou příběhů web
+sám udělá rozcestník `/pribehy/` s kartami. `data/pribeh.md` dál platí jako příběh hlavního rodu. Postup a schválení jsou stejné.
+
+**„Jak jsme hledali“** (`data/pribehy/jak-jsme-hledali.md`) – příběh o hledání samotném, nabídni ho po delší práci. Materiál je
+v deníku a ve `STAV.md`. Osnova: na začátku byla jen vzpomínka a krabice papírů → první doklad → slepá ulička a co ji otevřelo (sčítání,
+stejné číslo domu, poznámka na okraji) → omyl, který se podařilo opravit → nejstarší zápis → co ještě nevíme a kdo z rodiny může pomoct.
+Krátké scény, konkrétní zápisy s odkazem, pár čísel (kolik snímků, kolik kol). Bez technických podrobností o nástrojích.

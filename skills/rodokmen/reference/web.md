@@ -1,7 +1,7 @@
 # Rodinný web – stavba, nastavení, zveřejnění
 
 Web je statický (Astro + vyhledávání Pagefind), data bere z `data/` přes `tools/export_web.py`.
-Stránky: úvod (lákadlo, statistiky, zajímavosti, mapa, rody, vějíř), příběh, zajímavosti, rody, stránka rodu,
+Stránky: úvod (lákadlo, statistiky, zajímavosti, mapa, rody, vějíř), příběhy, zajímavosti, rody, stránka rodu,
 mapa (OpenStreetMap), vějíř přes celou obrazovku s hledáním, seznam předků, zápisy (s výřezem, rámečkem, přepisem
 a překladem), stránka osoby, rodiny, „Co hledáme“, výzkumný deník, hledání.
 
@@ -14,6 +14,7 @@ a překladem), stránka osoby, rodiny, „Co hledáme“, výzkumný deník, hle
 | `npm run nahled` | data + build + náhled na http://localhost:4321 (Ctrl+C ukončí) |
 | `npm run dev` | vývojový režim při úpravách vzhledu |
 | `npm run nasadit-cloudflare` | data + build + nahrání na Cloudflare (výchozí) + kontrola |
+| `npm run nasadit-pages` | totéž na Cloudflare Pages s vlastní doménou, i kontrola všech souborů bez hesla |
 | `npm run nasadit` | data + build + nahrání na Netlify + kontrola |
 | `npm run pripravit-apache` | data + build + brána `dist/.htaccess` pro běžný hosting s Apache (nahrání přes FTP dělá uživatel) |
 | `npm run overit` | kontrola nasazeného webu bez přihlášení (rodinná otázka × ochrana týmu Netlify / stránka Cloudflare); jinde `-- --url https://…` |
@@ -41,6 +42,12 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
   proto ať ji uživatel nepoužívá jako heslo jinde. Bez odpovědi nasazení (`npm run nasadit-cloudflare`, `nasadit`, `deploy-caprover`)
   skončí chybou; otevřený web jen výslovně přes `"otevreny": true` v `prihlaseni`.
   Je to lehká ochrana proti náhodným návštěvníkům, ne bankovní zabezpečení – citlivé věci na web nepatří.
+- **Heslo místo otázky:** ulož ho do `data/heslo_webu.txt` (jeden řádek; má přednost před `odpoved`). Soubor je v `.gitignore`,
+  ve starším projektu řádek doplň (hlídá `kontrola.py`). Do gitu, poznámek ani deníku heslo nepiš. Na jiný počítač se
+  s projektem nepřenese. Změna hesla všechny odhlásí.
+- **Co na web nemá** (deník, dotazy, roky, obrázky FamilySearch): `web/soukromi.json`, popis v `soukromi.md`. Před každým nasazením to
+  zkontroluje `scripts/soukromi.mjs` a při nálezu nic nenahraje.
+- **Patička** ukazuje hash a datum posledního commitu, z něhož je web sestavený. Nejdřív proto ulož změny do gitu, pak nasazuj.
 - `uvod.foto` = klíč obrázku ve `vyrezy/` (ulož přes `vyrez.py`).
 - `pribeh`: `menu` a `tlacitko` pojmenuj podle hlavního rodu („Příběh Novákových“), `rod` = číslo rodu (8–15).
   Bez vyplněného `uvod` ukáže úvodní stránka aspoň název a `lead` příběhu. Viz `pribehy.md`.
@@ -92,9 +99,21 @@ Další aktualizace = jen `npm run nasadit-cloudflare`.
   v dashboardu (pruh nahoře / My Profile), potvrdit odkaz v poště, nasadit znovu (subdoména už zůstane založená).
 - Safari s blokátorem obsahu ukáže místo ověřovací stránky Cloudflare prázdnou stránku 403 – zkus jiný prohlížeč
   (kontrola to pozná).
-- Nepoužívej `wrangler pages project create/deploy` ani „Import a repository“ v administraci – založí jiný typ projektu,
-  případně sám přepíše `astro.config`/`package.json`. Nasazuj jen přes `npm run nasadit-cloudflare`.
+- Nepoužívej `wrangler pages …` ručně ani „Import a repository“ v administraci – web by mohl být bez brány a přepsal by se
+  `astro.config`/`package.json`. Nasazuj jen přes `npm run nasadit-cloudflare` nebo `nasadit-pages`.
 - V cloudovém prostředí (claude.ai), kde se přihlášení přes prohlížeč nevrátí do terminálu, použij Netlify (`login --request`).
+
+## Vlastní doména (Cloudflare Pages)
+Když má uživatel doménu jinde než u Cloudflare a nechce ji stěhovat: Workers to neumí, Pages stačí jeden záznam CNAME.
+1. Přihlášení jako výše (kroky 1–2). Do `data/web.json`: `"cloudflare": {"pages": {"projekt": "rodokmen-novakovi", "domena":
+   "rodokmen.novakovi.cz"}}`. Projekt určuje adresu `<projekt>.pages.dev`; má-li uživatel víc účtů, doplň `ucet`.
+2. `cd web && npm run nasadit-pages`: založí projekt, nahraje web s bránou, přidá doménu a vypíše, jaký **CNAME** má uživatel
+   nastavit u svého správce DNS. Jen CNAME na vypsanou adresu, ne A záznam; doména musí být u projektu dřív než záznam (jinak chyba 522).
+3. Až záznam platí (minuty až hodiny), spusť příkaz znovu. Zkontroluje obě adresy: nová verze všude a žádný soubor bez hesla.
+- Projekt musí mít **Fail closed** (skript ho tak zakládá a jinak nenahraje) – jinak by se web po vyčerpání denního limitu otevřel.
+- Obrázek nebo stránku odebranou z webu Cloudflare ještě dny vydává z mezipaměti. Skript proto skryté obrázky přesměruje; starou
+  adresu stránky dopiš do `soukromi.json` → `presmerovat`.
+- Staré verze zůstávají na adresách `<hash>.<projekt>.pages.dev` (také za heslem). Smazat je jde v administraci, jen se souhlasem.
 
 ## Zveřejnění na Netlify (druhá možnost)
 Pro uživatele, kteří už web na Netlify mají. Bezplatný účet vystačí jen na asi 20 nasazení měsíčně (viz kredity níže).
@@ -162,7 +181,8 @@ Barvy rodů jsou v `tools/export_web.py` (`LINE_COLORS`) a `tools/fan_chart.py` 
 a po úpravě zkontroluj web na mobilu i počítači.
 
 ## Vějíř jako plakát
-`python3 -I tools/fan_chart.py vystupy/` → SVG a HTML (a PNG, je-li nainstalovaný Google Chrome, na Windows i Microsoft Edge) k tisku.
+`python3 -I tools/fan_chart.py vystupy/` → SVG a HTML, s Google Chrome (na Windows i Edge)
+také **PDF** (vektorové, nejlepší do tiskárny) a PNG. Drobné písmo u starších generací: `--meritko 2.5` udělá větší PNG.
 
 ## Aktualizace staršího projektu
 Znovu spusť `python3 -I SKILL_DIR/tools/novy_projekt.py <složka projektu>`. Data (`data/`, výřezy) zůstanou. Projekt má

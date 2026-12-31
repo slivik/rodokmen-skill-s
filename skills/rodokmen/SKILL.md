@@ -15,7 +15,7 @@ uživatel dodává znalost rodiny, rozhoduje sporná místa a schvaluje, co jde 
 
 **Složka tohoto skillu** (dále `SKILL_DIR`) je ta, kterou ti systém ukázal při načtení skillu („Base directory“; v Codexu složka, kde leží tento `SKILL.md`).
 Najdeš v ní `tools/` (nástroje), `template/` (šablona projektu a webu) a `reference/` (podrobné návody – čti je, až je potřebuješ):
-`instalace.md` (příprava počítače, Windows), `matriky.md` (čtení matrik, pasti), `portaly.md` (archivy), `metodika.md`
+`instalace.md` (příprava počítače, Windows), `matriky.md` (čtení matrik, pasti), `portaly.md` (archivy), `samostatny_rezim.md` (kola v prohlížeči, práce bez dozoru), `metodika.md`
 (spojování záznamů, ztotožnění, mrtvé body, prameny mimo ČR), `scitani.md` (sčítání lidu 1857–1921), `data.md`
 (formát dat, import stromu), `pribehy.md`, `web.md`, `soukromi.md`.
 
@@ -92,8 +92,8 @@ Základní smyčka pro každou osobu:
    sňatek rodičů, rejstříky), a chybějící zápis dej do `archivni_dotazy.md`.
 2. **Ověř přístupnost**: matriky jsou v archivu až po uplynutí lhůty od *posledního* zápisu ve svazku (narození 100 let,
    sňatky i úmrtí 75; `matriky.md` → Lhůty). Mladší údaje jsou na matričním úřadě – zápis starší lhůty tam
-   dostane kdokoli, mladší jen rodina (`matriky.md` → Lhůty); zapiš do `data/archivni_dotazy.md`. Narození
-   po ~1910 a celou domácnost často ukáže sčítání lidu 1921 – znáš-li obec a dům, zkus ho dřív (`reference/scitani.md`).
+   dostane kdokoli, mladší jen rodina (`matriky.md` → Lhůty); zapiš do `data/archivni_dotazy.md`. **Předka bez křtu, který
+   žil po ~1869, hledej nejdřív ve sčítání lidu** – dá rodiště, datum i celou domácnost (`reference/scitani.md`).
 3. **Zjisti, kde se ves tehdy zapisovala, a najdi svazek.** Ves mívá v různých dobách různé fary (mateřská fara do 1784,
    nové fary v 19. století) a po přefaření se může roky zapisovat ještě ve staré. Začni `python3 -I tools/fary.py hledej
    <ves>` (společný přehled všech projektů; „PŘEKRYV“ = hledej v obou farách). Když tam ves nebo období chybí, hledej
@@ -111,7 +111,7 @@ Základní smyčka pro každou osobu:
 5. **Zapiš nález** (vždy všech 6 kroků, i když to zdržuje):
    1. svazek do `data/svazky.json` (ARON: `python3 -I tools/aron_img.py <apu> svazek`, jinak `tools/zapis.py svazky`),
    2. zápis do `data/zaznamy.json` (klíč = popisný název, např. `holice_krest_jan_novak_1890`; odkaz na snímek) přes `tools/zapis.py`,
-   3. výřez: `python3 -I tools/vyrez.py pracovni/<stránka>.jpg <klíč> x0,y0,x1,y1` (zlomky 0–1 stránky; velkoryse – celý zápis s hlavičkou sloupců a okrajovými poznámkami),
+   3. výřez: `python3 -I tools/vyrez.py pracovni/<stránka>.jpg <klíč> x0,y0,x1,y1` (zlomky 0–1 stránky; velkoryse – celý zápis s hlavičkou sloupců a okrajovými poznámkami; aspoň 1400 px na šířku, z prohlížeče jeden záběr zápisu přes celé okno),
    4. rámeček čteného místa: `python3 -I tools/ramecek.py <klíč> x0,y0,x1,y1` (zlomky 0–1 **výřezu** `vyrezy/<klíč>.jpg`, ne stránky) a **prohlédni si** `pracovni/ramecek_<klíč>.jpg`,
    5. přepis originálu a český překlad do `data/prepisy.json` (nejistá místa „(?)“, nečitelná „[…]“),
    6. osobu/osoby do `data/osoby.py` (`f` fakta, `r` klíč zápisu, `st="doc"`), sourozence a kmotry-příbuzné do `SIDE`;
@@ -121,7 +121,8 @@ Základní smyčka pro každou osobu:
 6. **Zapiš hledání do deníku** `data/research_log.md` – i neúspěšné, s rozsahem (které roky / snímky jsi prošel)
    a u neúspěšného, jestli s dokladem, nebo jen orientačně (Pomocníci níže).
    **Zjevně související výskyt** po cestě (vzácné příjmení rodu, stejný dům, jméno z rodinného vyprávění) zapiš do
-   výsledku se snímkem – je to stopa, ne doklad. Když se hledání zasekne, projdi deník právě kvůli takovým stopám.
+   výsledku se snímkem – je to stopa, ne doklad. Příbuzného, na kterého jde navázat, dej i do `STAV.md` → „Další větve“
+   a zajímavost rovnou do `data/zajimavosti.md` (`samostatny_rezim.md` → Příbuzní a zajímavosti po cestě). Když se hledání zasekne, projdi deník právě kvůli takovým stopám.
 7. Spusť `python3 -I tools/kontrola.py` a oprav chyby.
 
 Pravidla, která chrání kvalitu:
@@ -164,23 +165,19 @@ pro každý web pro všechny procesy na počítači.
 - **Hláška „slusne: … je zastavený“ (kód 3)** = archiv dal najevo, že ho zatěžujeme (429/503/403, stránka
   „zablokováno“, spojení odmítnuto). Nezkoušej to znovu, neobcházej to (jiný nástroj, prohlížeč, jiná síť, VPN,
   mobilní data), řekni to uživateli a dělej jinou práci. Stav: `slusne.py stav`. `slusne.py odblokuj` jen když víš, že šlo o tvou chybu (špatná adresa).
-- **Varování v prohlížeči** („Příliš mnoho požadavků“, „varování 1 z 5“) ber stejně: přestaň, zapiš ho
-  (`slusne.py zastav <web> "…"`), řekni to uživateli a na tom archivu ten den nepokračuj.
 - **Výpadky** (večer a v noci, údržba, prošlý certifikát): nástroj hlásí „neodpovídá“ a brzda po 3 neúspěšných
   spojeních za sebou web zastaví. Přepni na jiný archiv nebo práci. Kontrolu certifikátu nikdy nevypínej, na prošlý jen počkej.
-- **V prohlížeči brzda neplatí, hlídáš se sám:** mezi načtením dvou stránek nebo snímků archivu (i přiblížení, které
-  stáhne nové dlaždice) aspoň **10 s**; má-li archiv v `portaly.md` delší tempo, platí to. Čekej **výslovným krokem**,
-  ne odhadem: v Claude in Chrome dej do každé dávky `browser_batch` jako první krok `computer` `wait` 10 s (před
-  `navigate` nebo kliknutím, které otevře další stránku), v Playwrightu před takovým krokem `browser_wait_for`
-  s `time: 10`. Stránka s náhledy (miniatury celé knihy) je tolik požadavků, kolik má miniatur – otevírej ji jen
-  výjimečně. Na jednom archivu jen jeden prohlížeč, žádní pomocníci v prohlížeči, žádné souběžné dotazy
-  (`Promise.all`) ani smyčky přes celé svazky.
-  Postupná smyčka `fetch` jen pro snímky, které opravdu čteš, a jen tam, kde ji `portaly.md` u archivu uvádí.
-- **Archiv může zablokovat i prohlížeč** (403 po stovkách snímků za den). Když se snímek nenačte nebo stránka hlásí
-  chybu, podívej se do síťových požadavků prohlížeče. Při 403, 429 nebo 503 hned skonči, zapiš to brzdě
-  (`python3 -I tools/slusne.py zastav <web> "HTTP 403 v prohlížeči"` – zastaví i skripty a pomocníky), řekni to
-  uživateli a na tom archivu ten den už nepokračuj (ani z jiné sítě). Když nejde ani prohlížeč, ať uživatel snímek
-  uloží sám do `pracovni/` a pošle adresu stránky (z ní je kniha a číslo snímku pro `odkaz`).
+- **V prohlížeči se pracuje v kolech a hlídá je `tools/kolo.py`:** před každým dalším snímkem `kolo.py snimek <archiv>`, nejvýš
+  **5 snímků na archiv**, pak zápis do dat, `kolo.py konec <archiv>` a **10 minut pauza** pro ten archiv. V pauze pracuj na jiném
+  archivu, každý má vlastní kartu. Celý postup: **`reference/samostatny_rezim.md`** – přečti ho před první prací v prohlížeči.
+- **Klikej jako člověk:** v uživatelově Chromu (Claude in Chrome), jeden snímek po druhém, mezi kroky výslovné čekání (`wait`
+  aspoň 10 s, MZA 15 s, delší tempo z `portaly.md` má přednost). Jen snímky, které čteš. Žádné `Promise.all`, smyčky, dávky
+  svazků ani pomocníci v prohlížeči; `fetch` jen tam, kde ho `portaly.md` uvádí. Stránku s miniaturami celé knihy otevírej výjimečně.
+- **„Pokračuj sám“ = samostatný režim:** kola za sebou do zadaného času nebo limitu, po každém commit, web se nenasazuje. Jen na
+  výslovný pokyn uživatele (`samostatny_rezim.md`).
+- **Ověření „nejsem robot“:** neprojde-li samo, čekej na uživatele (`kolo.py ceka <archiv>`) a pracuj jinde. **Blokace**
+  (403, 429, „příliš mnoho požadavků“): přestaň, `slusne.py zastav <web> "důvod"`, archiv hodinu stojí. Obojí řekni uživateli.
+  Když nejde ani prohlížeč, ať uživatel snímek uloží sám do `pracovni/` a pošle adresu stránky (pro `odkaz`).
 - **Na jeden archiv nejvýš jeden pomocník.** Víc projektů na jednom počítači má jednu IP adresu.
 - **Mezipaměť obrázků:** co se stáhne přes brzdu, uloží se a příště se vezme z disku (`tools/cache.py`, společná pro
   všechny projekty; `cache.py stav` ukáže úsporu). Snímky eBadatelny ukládej z prohlížeče (`portaly.md`).
@@ -210,8 +207,8 @@ tolik neubývají.
   0–1, rozdělí zápis na dvě čitelné poloviny), než ho zapíšeš jako `doc`. Uživateli to vysvětli správně: je to stejný
   model, jde o princip čtyř očí – pomocník nemá kontext (dvě rodiny stejného jména ve vsi).
 - Na špatně čitelné knihy (kurent 1. poloviny 19. století, vybledlé snímky) pomocníky nepouštěj, nebo jim dej přesný
-  snímek; ARON a Porta fontium zvládají dobře. Prohlížeč může mít najednou jen jeden pomocník, proto dávej přednost
-  nástrojům bez prohlížeče.
+  snímek; ARON a Porta fontium zvládají dobře. Do prohlížeče
+  je nepouštěj vůbec, jen na archivy s nástroji.
 
 ### Kdy přestat
 Linie končí, když matriky mlčí (nemanželské dítě bez otce, shořelé knihy, chybějící svazky) nebo když jsi
@@ -233,12 +230,14 @@ Podrobně `reference/web.md`. Ve zkratce:
 2. Nastav `data/web.json`: název, úvod, kontakt a **přihlašovací otázku a odpověď** (web je jen pro rodinu).
 3. Po každé změně dat: `npm run data && npm run build`. Hlášky `POZOR: nefunkční odkaz` oprav hned. Po větším kole
    zkontroluj i texty úvodu ve `web.json` (`uvod`, `zajimavosti_na_uvodu`) – zastarávají.
+   Co na web nemá (deník, dotazy na úřady, rok narození, obrázky z FamilySearch…), patří do `web/soukromi.json` (`soukromi.md`).
 4. Před zveřejněním projdi s uživatelem `reference/soukromi.md` (co na webu bude, žijící lidé, hlášky `CITLIVÉ`
    z `kontrola.py`; schválené zapiš do `web.json` → `citlive_schvaleno`).
 
 ## Fáze 5 – Zveřejnění (volitelné, jen se souhlasem)
 Výchozí je **Cloudflare** (zdarma, bez limitu nasazení): `npx -y wrangler@4 login`, název adresy do `web.json`
-(`cloudflare.nazev`) a `npm run nasadit-cloudflare` – postup v `reference/web.md`. Kdo už má web na Netlify, pokračuje
+(`cloudflare.nazev`) a `npm run nasadit-cloudflare` – postup v `reference/web.md`. Vlastní doména s DNS jinde než
+u Cloudflare: `npm run nasadit-pages`. Před nasazením vše ulož do gitu – web má v patičce hash posledního commitu. Kdo už má web na Netlify, pokračuje
 `npm run nasadit`. Nic nezveřejňuj bez výslovného souhlasu uživatele. Na vlastní hosting s Apache (FTP, NAS) jen
 přes `npm run pripravit-apache` (brána `.htaccess`) a po nahrání vždy `npm run overit -- --url …` – jinak může být web
 otevřený všem (`reference/web.md`, Vlastní server).
@@ -253,8 +252,8 @@ technický postup, ne údaje o rodině.
 připomeň uživateli, že je může poslat správci skillu:
 1. Projdi poznámky a odstraň nebo zobecni osobní údaje.
 2. Vypiš je do chatu celé, jako jeden blok k zkopírování.
-3. Požádej uživatele, ať je pošle e-mailem na **sarsonj@gmail.com** (předmět třeba „Rodokmen skill – poznámky“) –
-   autor užitečné změny rád zapracuje, aby je měli i ostatní; může připsat i vlastní postřehy.
+3. Požádej uživatele, ať je vloží jako issue na https://github.com/slivik/rodokmen-skill-s/issues – může připsat i vlastní
+   postřehy.
 **Nic sám neposílej** (žádný e-mail, formulář ani issue). Až uživatel řekne, že poslal, zapiš do
 `poznamky_pro_skill.md` „odesláno <datum>“ a další poznámky piš pod tuto čáru.
 
@@ -269,7 +268,7 @@ připomeň uživateli, že je může poslat správci skillu:
 ## Soubory projektu
 `data/`: `STAV.md` (vstupní bod), `osoby.py` (předci, `LINES`, `SIDE`, `ISSUES`, `HYPOTEZY`, `SAME`), `zaznamy.json`,
 `svazky.json`, `prepisy.json`, `zvyrazneni.json`, `research_log.md` (deník), `udaje_od_rodiny.md`, `archivni_dotazy.md`,
-`zajimavosti.md`, `pribeh.md`, `web.json`, `dokumenty.json`, `mista.json` (formát `reference/data.md`). Dál `vyrezy/`
+`zajimavosti.md`, `pribeh.md`, `pribehy/`, `web.json`, `dokumenty.json`, `mista.json` (formát `reference/data.md`). Dál `vyrezy/`
 a `zdroje/` (výřezy pro web / plné rozlišení), `dokumenty/` (originály od rodiny), `pracovni/` (nejde na web),
 `poznamky_pro_skill.md`, `tools/` (kopie ze skillu – aktualizuje se celý projekt přes `novy_projekt.py`), `web/`.
 
@@ -309,4 +308,5 @@ místo, jinak archiv zablokuje požadavky.
 | `napady.py` | náměty na zajímavosti z dat |
 | `kontrola.py` | kontrola dat; hlásí i citlivé údaje na webu a kdy psát příběh |
 | `slusne.py` | brzda proti zablokování archivem (`stav`, `zastav`, `odblokuj`) |
-| `export_web.py`, `fan_chart.py` | data → web (volá ho `npm run data`); vějíř jako plakát k tisku |
+| `kolo.py` | kola v prohlížeči: 5 snímků na archiv, pauza, střídání archivů, samostatný režim (`samostatny_rezim.md`) |
+| `export_web.py`, `fan_chart.py` | data → web (volá ho `npm run data`); vějíř jako plakát k tisku (SVG, PDF, PNG; `--meritko 2.5` = větší PNG) |

@@ -36,12 +36,10 @@ Python z python.org po instalaci nemá certifikáty (`CERTIFICATE_VERIFY_FAILED`
   (další pasti při práci: `matriky.md` → Technické pasti (Windows)).
 
 ## Prohlížeč pro Clauda
-Potřebuješ ho pro archivy, které nástroje nepouštějí (SOA Praha, MZA Brno, SOA Třeboň, ZA Opava, hledání v SOA
-Litoměřice). Když předci žili tam a nemáš nástroje `mcp__…playwright…`, nabídni doplněk Playwright:
-`/plugin install playwright@claude-plugins-official` (dej ho uživateli s `!` jako
-`claude plugin install playwright@claude-plugins-official`), pak restart Claude Code. Jinou možností je Claude in Chrome
-(`/chrome`); postupy v `portaly.md` jsou vyzkoušené hlavně s Playwrightem (snímek obrazovky do souboru), **ZA Opava
-jde jen v Claude in Chrome** (Playwright tamní ochrana proti robotům od 11/2026 nepustí).
+Potřebuješ ho pro archivy, které nástroje nepouštějí (SOA Praha, MZA Brno, SOA Třeboň, ZA Opava, AHMP, hledání v SOA
+Litoměřice), a pro FamilySearch. Výchozí je **Claude in Chrome** (rozšíření do uživatelova Chromu, připojí se `/chrome`): běží
+v jeho přihlášení, může v něm klikat i on a ověření „nejsem robot“ vyřeší sám. Když Chrome nemá, nabídni doplněk Playwright:
+`claude plugin install playwright@claude-plugins-official` (dej ho uživateli s `!`), pak restart; ZA Opava v něm nejde.
 Bez prohlížeče ať uživatel posílá snímky obrazovky.
 
 ## Založení projektu

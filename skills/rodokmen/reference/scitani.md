@@ -4,6 +4,8 @@ Sčítací arch zachycuje **celou domácnost v jednom domě k jednomu dni**: jm�
 narození, náboženství, povolání, domovskou obec. Slovensko 1930: `portaly.md` → Slovakiana.
 
 ## Kdy sčítání použít
+- **Předek bez křtu, který žil po ~1869, hlavně přistěhovalec: sčítání je první krok**, ne listování matrikami okolních obcí. Dá
+  rodiště i domovskou obec, a tím správnou faru.
 - **Narození, která ještě nejsou v archivu** (po ~1910, `matriky.md` → Lhůty): sčítání **1921** a 1910 je ukáže
   s datem a místem. Pak teprve žádost na matriční úřad s přesným datem (`archivni_dotazy.md`).
 - **Složení rodiny:** sourozenci narození jinde, tchyně, výměnkáři, podruzi a čeledíni v domě.
@@ -28,6 +30,10 @@ U obce bývá dochovaný jen některý rok.
 jinde je to jedna řada snímků po domech. **Začni soupisem obce s rozpisem čísel** (bývá na prvním snímku), pak odhadni
 snímek podle čísla domu – neprocházej celou obec. U každého domu je **sběrný arch domovní** (čp., majitel, byty)
 a za ním **sčítací arch** pro každý byt, často na dvoustraně, na konci s podpisem hlavy domácnosti.
+
+**Jeden dům napříč ročníky:** najdeš-li dům v jednom roce, projdi ho i v ostatních (1869–1921). Pořadí domů bývá stejné, posun jen
+pár snímků, takže další ročník stojí 2–3 snímky. Porovnání opraví data narození, zúží rok úmrtí (kdo v dalším ročníku chybí) a ukáže
+sourozence neznámé z matrik. Rozdíly mezi ročníky zapiš do poznámky osoby.
 
 Červená čísla tužkou jsou statistické kódy, nepřepisuj je. Datum narození bývá psané svisle (výřez otoč o 90°). „Od kdy
 bydlí v obci“ komisaři často vyplnili datem narození i u přistěhovalých.
@@ -78,14 +84,18 @@ Ověřeno 11/2026. Nevyzkoušený portál ověř a postup zapiš do `poznamky_pr
 
 ### MZA Brno
 Hledej v poli „Město/obec nebo část obce/osada“. Výsledek uvádí rok, **rozpis čísel popisných** (podle něj vyber sadu),
-SOkA a kód sady. Detail `…/digisada/detail/<id>` má stejný prohlížeč i **denní limit snímků** jako matriky; snímek 1 je soupis.
+SOkA a kód sady. Detail `…/digisada/detail/<id>` má stejný prohlížeč i pravidla (kola) jako matriky; snímek 1 je soupis.
 
 ### FamilySearch – kolekce 1930345
 „Czech Republic Censuses and Inhabitant Registers, 1800–1990“, `https://www.familysearch.org/search/collection/1930345`:
 4,9 milionu snímků, jména skoro neindexovaná. **Procházet všechny snímky** → okres → obec → rok → archivní číslo.
 Chybějící roky zkus v Katalogu pod obcí („census, 1869–1921“). Přihlášení a ukládání: `portaly.md` → FamilySearch.
+- Číslo snímku se zadává přímo do pole „Image“. První snímek je soupis čísel popisných, ale sada bývá neúplná – soupis přítomnost
+  domu nezaručuje. 1880–1910: 2 snímky na dům (čp. vpravo na lícové straně, obyvatelé na dalším). 1921: asi 3–4 na dům.
+- Okres je rozdělený na mnoho obcí a některé roky chybí.
 
 ## Pasti
+- **Sada zařazená pod jinou obec nebo rok** – ověř obec a okres v hlavičce archu, ne podle názvu na portálu.
 - **Osada pod jinou obcí nebo jiným soudním okresem** v různých letech – hledej i tam.
 - **Přečíslování domů** (zvlášť po 1900): tentýž rod může být v jiném roce pod jiným čp.
 - **Více bytů v domě** – rodina může být na dalším archu téhož čísla.
