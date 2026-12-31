@@ -111,7 +111,7 @@ PRIPADY = [
     ("Bash", 'echo "curl https://example.com" >> pracovni/poznamka.txt', P),
     ("Bash", 'echo "Plaňany, Všeruby, Dolní Bělá" > pracovni/x.txt', P),
     ("Bash", "python -m http.server 8000", P),
-    ("Bash", "gh api repos/sarsonj/rodokmen-skill/commits --jq '.[0].sha'", P),
+    ("Bash", "gh api repos/slivik/rodokmen-skill-s/commits --jq '.[0].sha'", P),
     ("Bash", "magick x.jpg -resize 50% y.jpg 2>&1 && python -I -X utf8 tools/vyrez.py a.jpg klic 0,0,1,1", P),
     # PowerShell – zamítnout
     ("PowerShell", "Invoke-WebRequest https://aron.vychodoceskearchivy.cz/api/aron -OutFile x.json", Z),

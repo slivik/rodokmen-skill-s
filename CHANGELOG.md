@@ -1,10 +1,44 @@
 # Co je nového
 
 Změny ve skillu rodokmen, nejnovější verze nahoře. Každá verze má na GitHubu i
-[vydání (Releases)](https://github.com/sarsonj/rodokmen-skill/releases) – kdo chce dostávat upozornění,
+[vydání (Releases)](https://github.com/slivik/rodokmen-skill-s/releases) – kdo chce dostávat upozornění,
 dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
+
+## 1.0.0 – 31. 12. 2026
+
+První samostatná verze. Vychází z [rodokmen-skill](https://github.com/sarsonj/rodokmen-skill) 0.13.1 Jindřicha Šaršona; čísla issues
+u starších verzí níže patří do původního repozitáře. Formát dat se nemění.
+
+**Nové**
+- Práce v prohlížeči v kolech: nejvýš 5 snímků na archiv, zápis, 10 minut pauza. Počítá to nový nástroj `kolo.py`.
+- Víc archivů najednou: v pauze jednoho se pracuje v dalším, každý má vlastní kartu.
+- Samostatný režim: na pokyn pokračuje Claude sám do zadané hodiny nebo podílu týdenního limitu, po každém kole ukládá.
+- Web: víc příběhů s rozcestníkem, heslo uložené mimo git, `web/soukromi.json` (co na web nepatří) s kontrolou před každým
+  nahráním, Cloudflare Pages pro vlastní doménu (`npm run nasadit-pages`), verze v patičce.
+- Vějíř předků i jako PDF a volitelně větší PNG (`--meritko`).
+- Příbuzní, na které jde navázat, mají seznam „Další větve“ ve `STAV.md`.
+
+**Změněná pravidla**
+- Výchozí prohlížeč je Claude in Chrome, Playwright je náhrada.
+- Ověření „nejsem robot“: když neprojde samo, čeká se na uživatele. Blokace v prohlížeči zastaví archiv na hodinu, ne na celý
+  den; po třetí za den rozhoduje uživatel. Zůstává, že se blokace neobchází.
+- Výřezy zápisů aspoň 1400 px na šířku.
+
+**Opravy**
+- Export do GEDCOM v některých případech prozradil údaje žijících: s `--koren` u zápisů a dokumentů s osobou mimo výběr, v názvu,
+  datu a odkazu skrytého zápisu, u příbuzných bez letopočtu a u jména žijícího partnera v poznámce o sňatku.
+- `fary.py` a `knihy.py` už text zadaný místo seznamu nerozeberou na písmena.
+- Změna údajů na webu se promítne i do vějíře.
+
+**Při aktualizaci projektu**
+- `web/src/pages/denik.astro` je nově `web/src/pages/denik/[...slug].astro`, starý soubor smažte.
+- Do `.gitignore` projektu přidejte řádek `data/heslo_webu.txt`, pokud budete používat heslo.
+
+**Návody**
+- ZA Opava, MZA Brno a FamilySearch podle zkušeností z desítek kol (relace jen v jedné kartě, vypršené odkazy, část dlaždic 503).
+- Sčítání lidu jako první krok u předka bez křtu a postup „jeden dům napříč ročníky“.
 
 ## 0.13.1 – 22. 12. 2026
 

@@ -9,14 +9,17 @@ znalost rodiny a rozhodujete.
 
 Vznikl při skutečném hledání předků jedné rodiny.
 
-**Autor a správce:** Jindřich Šaršon ([sarsonj@gmail.com](mailto:sarsonj@gmail.com), [GitHub](https://github.com/sarsonj))
+**Tohle je samostatná verze skillu.** Vychází z [rodokmen-skill](https://github.com/sarsonj/rodokmen-skill) 0.13.1 od
+Jindřicha Šaršona, který ho vymyslel a napsal, a dál se vyvíjí zvlášť. Čím se liší: čte matriky v kolech ve vašem Chromu a umí
+pokračovat sám bez dozoru, střídá archivy, web má víc příběhů, heslo, vlastní doménu a nastavení, co na něj nepatří.
 
-**Aktuální verze: 0.13.1 (vydána 22. 12. 2026).** Skill se průběžně vyvíjí – opravuji chyby a doplňuji postupy pro další archivy
-podle toho, na co narazíte vy. Jak aktualizovat, najdete v části [Aktualizace](#aktualizace), přehled změn
+**Správce této verze:** [slivik](https://github.com/slivik)
+
+**Aktuální verze: 1.0.0 (vydána 31. 12. 2026).** Jak aktualizovat, najdete v části [Aktualizace](#aktualizace), přehled změn
 po verzích v [CHANGELOG.md](CHANGELOG.md).
 
-**Nově i v Codexu (zkušebně).** Skill vzniká pro Claude Code, od verze 0.13.1 ho ale nainstalujete i do Codexu, viz
-[Instalace](#instalace). Kde se dál píše o Claudovi, platí to i pro Codex, pokud není uvedeno jinak.
+**I v Codexu (zkušebně).** Skill vzniká pro Claude Code, nainstalujete ho ale i do Codexu, viz
+[Instalace](#instalace). Práce v kolech v prohlížeči je vyzkoušená jen v Claude Code. Kde se dál píše o Claudovi, platí to i pro Codex, pokud není uvedeno jinak.
 
 > **Než začnete**
 >
@@ -25,8 +28,8 @@ po verzích v [CHANGELOG.md](CHANGELOG.md).
 > k sobě nepatří. Skill se tomu snaží bránit – u každého údaje je zdroj a výřez původního zápisu, údaje se navzájem
 > kontrolují a nejisté věci jsou označené. Za správnost rodokmenu ale ručíte vy. Používáte ho na vlastní odpovědnost.
 >
-> Projekt vznikl i jako **test toho, kam současná AI dosáhne**. Chtěl jsem zkusit úkol, který je opravdu těžký:
-> kurrent, latina, zkratky farářů, stejná jména a dlouhé řetězce závěrů. Výsledky mě překvapily, ale nejsou to
+> Původní projekt vznikl i jako **test toho, kam současná AI dosáhne**. Autor chtěl zkusit úkol, který je opravdu těžký:
+> kurrent, latina, zkratky farářů, stejná jména a dlouhé řetězce závěrů. Výsledky ho překvapily, ale nejsou to
 > výsledky profesionála.
 >
 > Kdo potřebuje rodokmen, na který se dá spolehnout (dědictví, publikace, sporné případy), nebo se zasekne na místě,
@@ -37,11 +40,11 @@ po verzích v [CHANGELOG.md](CHANGELOG.md).
 > podklad.
 >
 > **Jste genealog nebo zkušený badatel?** Budu rád za kritiku. Když uvidíte chybu v postupu, ve čtení nebo v tom,
-> co skill radí, [založte issue](https://github.com/sarsonj/rodokmen-skill/issues) nebo mi napište. Vaše zkušenost
+> co skill radí, [založte issue](https://github.com/slivik/rodokmen-skill-s/issues). Vaše zkušenost
 > je přesně to, co AI chybí.
 
 **Přečetla AI něco špatně, něco nefunguje nebo jste narazili na jiný problém?**
-[Založte prosím issue na GitHubu →](https://github.com/sarsonj/rodokmen-skill/issues/new)
+[Založte prosím issue na GitHubu →](https://github.com/slivik/rodokmen-skill-s/issues/new)
 (víc v části [Zpětná vazba](#zpětná-vazba-a-vaše-zkušenosti)).
 
 ## Jak vypadá web
@@ -59,19 +62,17 @@ s přepisem a překladem, „Co hledáme“ a deník hledání. **[Podívejte se
   Linux by měl fungovat, ale vyzkoušený není.
 - Programy **Python 3, Node.js, ImageMagick a git**. Nemusíte je instalovat předem – Claude zkontroluje, co chybí,
   a pomůže s instalací (na Macu přes [Homebrew](https://brew.sh), na Windows přes winget).
-- Pro střední a jižní Čechy a Moravu (SOA Praha, SOA Třeboň, MZA Brno) **prohlížeč pro Clauda** –
-  doplněk Playwright.
-  Tyto archivy stahovací nástroje nepouštějí, Claude proto čte matriky přímo v jejich prohlížeči. Instalace
-  v Claude Code: `/plugin install playwright@claude-plugins-official`, pak restart. Bez něj můžete Claudovi
-  posílat snímky obrazovky sami. Pro Prahu (AHMP) a severní Moravu a Slezsko (ZA Opava) je potřeba rozšíření
-  Claude in Chrome.
+- Pro Prahu, střední a jižní Čechy, Moravu a Slezsko (SOA Praha, AHMP, SOA Třeboň, MZA Brno, ZA Opava) a FamilySearch
+  rozšíření **Claude in Chrome**. Tyto archivy stahovací nástroje nepouštějí, Claude proto čte matriky ve vašem Chromu,
+  pomalu a po pár snímcích. Když archiv chce ověřit, že nejste robot, vyřešíte to vy. Bez rozšíření můžete posílat snímky
+  obrazovky sami.
 - Volitelně účet na [Cloudflare](https://www.cloudflare.com) (zdarma, založíte ho při zveřejnění), pokud chcete web zveřejnit pro rodinu.
 
 ## S jakými modely to vzniklo
 AI se vyvíjí rychle a za pár měsíců může skill dávat lepší, nebo jen jiné výsledky. Proto je tu uvedeno, s čím byl
 vyzkoušený.
 
-- **Stav k 22. 12. 2026 (verze 0.13.1):** v Claude Code používejte jako hlavní model **Claude Opus 5.6**, staré písmo
+- **Stav k 31. 12. 2026 (verze 1.0.0):** v Claude Code používejte jako hlavní model **Claude Opus 5.6**, staré písmo
   čte výrazně lépe než předchozí Opus 5.5. Pomocníci, kteří hledají a čtou matriky jako první, běží na
   **Claude Sonnet 5.6**. Každý jejich nález pak hlavní model ověřuje na snímku.
 - **V Codexu** (zkušebně) doporučuji na čtení matrik model **GPT-6.3-Astra**.
@@ -83,7 +84,7 @@ S jiným nebo slabším modelem počítejte s víc chybami ve čtení starého p
 ## Instalace
 V Claude Code nebo v Codexu napište:
 ```
-Nainstaluj mi plugin rodokmen z https://github.com/sarsonj/rodokmen-skill
+Nainstaluj mi plugin rodokmen z https://github.com/slivik/rodokmen-skill-s
 ```
 AI se postará o zbytek a poradí, kdyby něco chybělo. Pak aplikaci restartujte.
 
@@ -92,9 +93,9 @@ zeptá, jestli ho pro složku rodokmenu povolit. Hlídač sítě v něm nefunguj
 
 Radši to uděláte sami? V terminálu stačí (potřebujete git):
 ```
-claude plugin install rodokmen --marketplace sarsonj/rodokmen-skill
+claude plugin install rodokmen --marketplace slivik/rodokmen-skill-s
 ```
-V Codexu `codex plugin marketplace add sarsonj/rodokmen-skill` a pak `codex plugin add rodokmen@rodokmen-skill`.
+V Codexu `codex plugin marketplace add slivik/rodokmen-skill-s` a pak `codex plugin add rodokmen@rodokmen-skill`.
 
 ### Aktualizace
 Napište **„Aktualizuj plugin rodokmen“** a pak aplikaci restartujte. Rozpracovaný projekt vám AI při další
@@ -149,8 +150,11 @@ skills/rodokmen/
   postup přes Matriculu.
 - **Jen přes prohlížeč:** střední Čechy (SOA Praha, eBadatelna – i urbáře a gruntovní knihy), jižní Čechy
   (SOA Třeboň) a Morava (MZA Brno) – tyto archivy od listopadu 2026 stahovací nástroje odmítají, Claude proto
-  zápis přiblíží v jejich prohlížeči a uloží snímek obrazovky. Opava taky přes prohlížeč. Funguje to, ale je to
+  zápis přiblíží v prohlížeči a uloží snímek obrazovky. Opava taky přes prohlížeč. Funguje to, ale je to
   pomalejší.
+- **Samostatný režim:** na váš pokyn Claude pokračuje sám, třeba přes noc: pět snímků, zápis, deset minut pauza a mezitím jiný
+  archiv. Skončí v zadaný čas nebo při zadaném podílu týdenního limitu. Některé archivy píšou, že jejich aplikace není určená
+  k automatizovanému prohlížení – jestli tam režim použít, rozhodujete vy.
 - U úředníků, vojáků a lékařů hledá i v **dobových novinách** (ANNO, Kramerius) – kariéra, vyznamenání, parte.
 - Umí načíst **rodinný strom z MyHeritage** a dalších služeb (export GEDCOM, z MyHeritage i zálohu stromu z programu
   Family Tree Builder) a udělat z něj plán hledání.
@@ -165,30 +169,22 @@ Nic nastavovat nemusíte. Když chcete něco změnit, třeba velikost mezipamět
 v [docs/nastaveni.md](docs/nastaveni.md).
 
 ## Soukromí
-Projekt obsahuje osobní údaje vaší rodiny. Zůstává na vašem počítači. Web je chráněný rodinnou otázkou
-a není indexovaný vyhledávači; bez nastavené otázky ho nástroj nenasadí. Je to lehká ochrana proti náhodným
+Projekt obsahuje osobní údaje vaší rodiny. Zůstává na vašem počítači. Web je chráněný rodinnou otázkou nebo heslem
+a není indexovaný vyhledávači; bez nich ho nástroj nenasadí. Co na web nepatří (deník, roky narození,
+cizí obrázky), nastavíte a před každým nahráním se to zkontroluje. Je to lehká ochrana proti náhodným
 návštěvníkům, ne trezor: kdo zná odpověď, vidí všechno, co na web dáte. Claude má pokyn psát o žijících lidech
 jen jméno a rok narození a před zveřejněním s vámi projít, co o nich web říká – kód to ale nevynucuje,
 rozhodnutí je na vás.
 Pokud projekt chcete zálohovat na GitHub, použijte **soukromý** repozitář.
 
 ## Zpětná vazba a vaše zkušenosti
-Děkuji všem, kdo mi poslali připomínky – jen verze 0.5.0 zapracovala přes čtyřicet podnětů od šesti lidí (podpora
-Windows a staršího ImageMagicku, postupy pro MZA Brno a ZA Opava, bezpečná úprava dat a další). Každou připomínku čtu
-a průběžně zapracovávám – ne každou hned a ne každou doslova, aby skill zůstal jednoduchý pro všechny.
-
 **Chyby a problémy** – AI špatně přečetla zápis, spojila nesprávné lidi, nějaký krok nefunguje nebo spadl nástroj –
-prosím [založte jako issue na GitHubu](https://github.com/sarsonj/rodokmen-skill/issues/new) (stačí bezplatný účet).
+prosím [založte jako issue na GitHubu](https://github.com/slivik/rodokmen-skill-s/issues/new) (stačí bezplatný účet).
 Popište, co se stalo, a pokud jde o čtení zápisu, přidejte odkaz na snímek v archivu. Issues jsou veřejné, proto
 do nich nepište údaje o žijících lidech.
 
-Budu rád i za další zkušenosti. Napište mi na **sarsonj@gmail.com**, co fungovalo, co ne, jaký archiv jste použili, co vám na webu chybělo.
-Užitečné změny rád zapracuji do skillu, aby je měli k dispozici i ostatní. Další verze tak bude lepší pro každého,
-kdo hledá své předky.
-
-Nemusíte nic sepisovat sami. Claude si během práce zapisuje do `poznamky_pro_skill.md` (v projektu), co by šlo zlepšit:
-chyby, nové archivy, postupy a nápady, bez údajů o vaší rodině. Občas vám je nabídne k odeslání. Nic se neposílá samo:
-když budete chtít, zkopírujte je do e-mailu.
+Claude si během práce zapisuje do `poznamky_pro_skill.md` (v projektu), co by šlo zlepšit: chyby, nové archivy, postupy
+a nápady, bez údajů o vaší rodině. Nic se neposílá samo – když budete chtít, vložte je jako issue.
 
 ## Bezpečnost
 Skill je obyčejný text (návod pro Clauda) a pár skriptů v Pythonu. Všechno si můžete před instalací prohlédnout
@@ -201,7 +197,7 @@ tady v repozitáři.
   zamítne. Sám nic nestahuje
   ani nikam neposílá. Vypnete ho příkazem `novy_projekt.py <projekt> --bez-hlidace`.
 - **Brzda proti zablokování archivem.** Archivy blokují IP adresu po sérii rychlých dotazů. Nástroje proto mají
-  společný limit pro každý web (`tools/slusne.py`) a po varování archivu se na 30 minut zastaví. Projekt má
+  společný limit pro každý web (`tools/slusne.py`) a po varování archivu se zastaví, v prohlížeči na hodinu. Projekt má
   v `.claude/settings.json` zakázané přímé `curl` a `wget`, stahuje se jen přes brzdu.
 - **Kam skripty sahají:** zapisují do složky projektu rodokmenu (stažené snímky, mezivýsledky, web).
   Výjimkou jsou dočasné soubory systému, stav brzdy (pár malých souborů v `~/.cache/rodokmen_slusne`, na Windows
@@ -219,4 +215,5 @@ tady v repozitáři.
   jeho návodem řídí.
 
 ## Licence
-Skill je pod licencí [MIT](LICENSE): smíte ho volně používat, upravovat a šířit dál, jen zachovejte uvedení autora (Jindřich Šaršon).
+Skill je pod licencí [MIT](LICENSE): smíte ho volně používat, upravovat a šířit dál, jen zachovejte uvedení autora (Jindřich Šaršon)
+a této verze (slivik).
