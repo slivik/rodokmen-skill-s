@@ -80,14 +80,18 @@ def load_people():
     for k in soukromi().get("bez_roku_narozeni", []):   # žijící, u kterých rodina nechce na webu ani rok
         if k not in ns["P"]:
             sys.exit(f"CHYBA: web/soukromi.json – bez_roku_narozeni: osoba {k} v data/osoby.py není")
-        rok = re.search(r"\d{4}", ns["P"][k].get("y", ""))
-        krest = [z["klic"] for z in jload("zaznamy.json", []) if z.get("druh") == "N" and z["klic"] in ns["P"][k].get("r", [])
-                 and (not rok or rok.group() in str(z.get("datum", "")) + z["klic"])]
+        hlavni = ns["SAME"].get(k, k)   # táž osoba pod víc čísly
+        cisla = [x for x in {k, hlavni, *(a for a, b in ns["SAME"].items() if b == hlavni)} if x in ns["P"]]
+        jeji = {r for x in cisla for r in ns["P"][x].get("r", [])}
+        cizi = {r for x in cisla if x > 1 for r in ns["P"].get(x // 2, {}).get("r", [])}   # křest jejího dítěte
+        cizi |= {r for s in ns["SIDE"] for r in s.get("r", [])}                            # nebo příbuzného
+        krest = [z["klic"] for z in jload("zaznamy.json", []) if z.get("druh") == "N" and z["klic"] in jeji - cizi]
         if krest:   # datum by ukázal zápis, jeho název i přepis
             sys.exit(f"CHYBA: web/soukromi.json – osoba {k} má být bez roku narození, ale má u sebe zápis o narození "
                      f"({', '.join(krest)}). Odeber ho z pole r, nebo osobu z bez_roku_narozeni.")
-        ns["P"][k]["y"] = ""
-        ns["P"][k]["f"] = [f for f in ns["P"][k]["f"] if not f.lstrip().startswith("*")]
+        for x in cisla:
+            ns["P"][x]["y"] = ""
+            ns["P"][x]["f"] = [f for f in ns["P"][x]["f"] if not f.lstrip().startswith("*")]
     return ns
 
 

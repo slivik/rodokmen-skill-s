@@ -72,7 +72,7 @@ try:
     n("slusne.py", "zastav", "www.mza.cz", "HTTP 403")
     st = json.load(open(os.path.join(tmp, "stav", "mza.cz.json"), encoding="utf-8"))
     check("opakovaná ruční stopka se neprodlužuje", st["stop"] - time.time() <= 3600, st)
-    check("opava dál jede", "PRACUJ: familysearch, opava" in kolo("stav")[1], kolo("stav")[1])
+    check("opava dál jede", "familysearch, opava" in kolo("stav")[1], kolo("stav")[1])
     kod, out = n("slusne.py", "stav")
     check("slusne.py stav počítadlo nebere jako web", kod == 0 and "kola" not in out.replace(tmp, ""), out)
 

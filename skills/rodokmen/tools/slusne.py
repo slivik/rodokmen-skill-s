@@ -299,6 +299,9 @@ def zastav(host, duvod, delka=None):
             st.update(stop=ted + (delka or STOPKY[min(len(odm), len(STOPKY)) - 1]), duvod=duvod,
                       kdy=time.strftime("%Y-%m-%d %H:%M"), odmitnuti=odm, poradi=len(odm))
             _uloz(path, st)
+        elif delka and ted + delka > st["stop"]:   # uživatel to zkusil dřív a archiv odmítl znovu: hodina běží od teď
+            st.update(stop=ted + delka, duvod=duvod, kdy=time.strftime("%Y-%m-%d %H:%M"))
+            _uloz(path, st)
     _ohlas(skupina, st)
     raise Zastaveno(KOD)
 
