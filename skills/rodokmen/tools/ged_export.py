@@ -544,10 +544,15 @@ class Export:
 
         for s in () if self.living else self.SIDE:   # zápis žijícího bočního příbuzného citovaný i u předka
             if side_protected(s.get("n", ""), self.now, self.own_birth(s.get("k", 0))):
+                znamy_rok = re.search(r"\d{4}", s.get("n", ""))
                 for r in s.get("r", []):
-                    ry = self.rec_year(r) if r in self.recs else 0
-                    if ry is None or self.now - ry < LIVING_BIRTH_YEARS:   # starší zápis se žijícího týkat nemůže
+                    ry = self.rec_year(r) if r in self.recs else None
+                    # jen u příbuzného bez letopočtu: starý zápis se žijícího týkat nemůže
+                    if znamy_rok or ry is None or self.now - ry < LIVING_BIRTH_YEARS:
                         self.stats["rec_protected"].add(r)
+        for k in () if self.living else self.all_persons:   # sňatek s chráněným partnerem, i když ho má zapsaný jen druhý
+            if self.protected_partner(k):
+                self.stats["rec_protected"].update(r for r in self.records_of(k) if self.recs[r].get("druh") == "O")
 
     def protected_partner(self, k):
         """Má osoba chráněného partnera – i mimo výběr --koren? Jeho jméno pak nesmí do poznámky o sňatku."""

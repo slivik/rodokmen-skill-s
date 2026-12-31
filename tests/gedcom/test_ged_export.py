@@ -447,11 +447,12 @@ P = {
     2: dict(n="Petr Tajný", y="1965", st="fam", f=["* 1965 Holice"], r=["krest_adam"]),
     3: dict(n="Eva Dávná", y="1850–1920", st="doc", f=["* 1850 Holice", "† 1920 Holice"], r=["krest_adam", "krest_eva"]),
     6: dict(n="Jan Dávný", y="1810–1880", st="doc", f=["* 1810 Holice", "† 1880 Holice"], r=["krest_eva"]),
-    12: dict(n="Karel Starý", y="1880–1940", st="doc", f=["* 1880 Holice", "× 1970 Holice, Zdena Skrytá"], r=["krest_dana"]),
+    12: dict(n="Karel Starý", y="1880–1940", st="doc", f=["* 1880 Holice", "× 1970 Holice, Zdena Skrytá"], r=["krest_dana", "snatek_zdena", "krest_ota"]),
     13: dict(n="Zdena Skrytá", y="1948", st="fam", f=["* 1948 Holice"], r=[]),
 }
 SIDE = [dict(k=3, n="Bára Bezroku", t="sestra", r=[]), dict(k=6, n="Matouš Dávný", t="bratr", r=[]),
-        dict(k=1, n="Lída Neznámá", t="sestra", r=[]), dict(k=12, n="Dana Živá (1985)", t="pravnučka", r=["krest_dana"])]
+        dict(k=1, n="Lída Neznámá", t="sestra", r=[]), dict(k=12, n="Dana Živá (1985)", t="pravnučka", r=["krest_dana"]),
+        dict(k=12, n="Ota Nedávný (1905–2015)", t="syn", r=["krest_ota"])]
 LINES, ISSUES, HYPOTEZY, SAME = {}, [], [], {}
 """)
     zaz = [dict(klic="krest_adam", svazek="s1", snimek=3, druh="N", datum="4. 5. 1995", nazev="Křest Adama Tajného",
@@ -459,7 +460,9 @@ LINES, ISSUES, HYPOTEZY, SAME = {}, [], [], {}
            dict(klic="krest_eva", svazek="s1", snimek=9, druh="N", datum="1. 2. 1850", nazev="Křest Evy Dávné",
                 shrnuti="Eva", odkaz="https://example.org/eva"),
            dict(klic="krest_dana", svazek="s1", snimek=5, druh="N", datum="1985", nazev="Křest Dany Živé", shrnuti="Dana",
-                odkaz="https://example.org/dana")]
+                odkaz="https://example.org/dana"),
+           dict(klic="snatek_zdena", svazek="s1", snimek=6, druh="O", datum="1970", nazev="Sňatek Zdeny Skryté", shrnuti="Zdena"),
+           dict(klic="krest_ota", svazek="s1", snimek=7, druh="N", datum="1905", nazev="Křest Oty Nedávného", shrnuti="Ota")]
     json.dump(zaz, open(os.path.join(data, "zaznamy.json"), "w", encoding="utf-8"), ensure_ascii=False)
     json.dump({"s1": dict(archiv="SOA", portal="ARON", svazek="N Holice")}, open(os.path.join(data, "svazky.json"), "w"))
     json.dump([dict(img="spolecna", popis="Adam s babičkou", osoby=[1, 3])],
@@ -475,8 +478,8 @@ LINES, ISSUES, HYPOTEZY, SAME = {}, [], [], {}
         popis = " ".join(volby) or "celý strom"
         ok(f"{popis}: zápis chráněné osoby bez názvu, data a odkazu",
            not any(x in ged for x in ("Adam", "Tajn", "1995", "tajne")), [x for x in ged.splitlines() if "1995" in x or "Adam" in x or "tajne" in x])
-        ok(f"{popis}: žijící boční příbuzná a žijící partnerka nikde", "Dan" not in ged and "Skryt" not in ged and "Zdena" not in ged,
-           [x for x in ged.splitlines() if "Dan" in x or "Skryt" in x or "Zdena" in x])
+        ok(f"{popis}: žijící boční příbuzná a žijící partnerka nikde", "Dan" not in ged and "Skryt" not in ged and "Zden" not in ged and "Nedávn" not in ged,
+           [x for x in ged.splitlines() if "Dan" in x or "Skryt" in x or "Zden" in x or "Nedávn" in x])
         if volby == ("--koren", "12"):
             continue
         ok(f"{popis}: ostatní zápisy zůstaly", "Křest Evy" in ged and "example.org/eva" in ged)
