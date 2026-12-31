@@ -104,6 +104,16 @@ try:
         zapis(zmena, "web", "soukromi.json")
         kod, out = export("--nasazeni")
         check(f"{popis}: export skončí chybou", kod != 0 and "soukromi.json" in out, out)
+
+    # zápis o narození citovaný i u dítěte: vlastní rok zastaví, jiný rok (křest dítěte) projde
+    k, puvodni = drzitel["k"], cti("data", "osoby.py")
+    zapis({"bez_roku_narozeni": [k]}, "web", "soukromi.json")
+    zapis(puvodni + f"\nP[{k // 2}].setdefault('r', []).append({krest!r})\n", "data", "osoby.py")
+    kod, out = export("--nasazeni")
+    check("vlastní zápis o narození citovaný i u dítěte: export skončí chybou", kod != 0 and "bez_roku_narozeni" in out, out)
+    zapis(cti("data", "osoby.py") + f"\nP[{k}].update(y='1850–1920', f=['* 1850 Holice'])\n", "data", "osoby.py")
+    kod, out = export("--nasazeni")
+    check("křest dítěte u rodiče nevadí", kod == 0, out)
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 print(f"\n{sum(vysledky)} z {len(vysledky)} správně")
