@@ -32,10 +32,11 @@ Zeptej se na to při prvním zveřejnění a rozhodnutí zapiš sem, ne do dat (
 }
 ```
 - `bez_roku_narozeni`: čísla osob; rok zmizí i z adresy stránky a z vějíře. Má-li osoba u sebe zápis o narození, export se
-  zastaví: vlastní zápis odeber z `r`, zápis o někom jiném (křest jejího dítěte) po kontrole přidej do
+  zastaví: vlastní zápis přidej do `bez_zapisu`, zápis o někom jiném (křest jejího dítěte) po kontrole přidej do
   `"zapisy_jinych": {"2": ["klic_zapisu"]}` (číslo skryté osoby a klíče). `osoby_fakta_bez`: vynechá fakta osob s tímto textem.
 - `bez_obrazku_svazky`: začátky klíčů svazků, ze kterých zápis na web smí, ale obrázek ne. U jednoho svazku totéž
   `"obrazek_na_web": false` ve `svazky.json`. **Pro FamilySearch to nastav vždy** (podmínky dovolují jen osobní použití).
+- `bez_zapisu`: klíče zápisů, které na web nejdou vůbec (ani stránka, přepis a obrázek).
 - `nahradit`: cesta od `data/`. Když se text v datech změní, export skončí chybou – uprav náhradu.
 - `nesmi_byt_na_webu`: pojistka. Najde-li se text v hotovém webu, nasazení se zastaví. Ke každému skrytému údaji ho sem přidej.
 - Překlep v názvu pole nebo souboru je chyba, ne tichý průchod. Citlivé hodnoty jsou i v tomto souboru, repozitář proto jen soukromý.

@@ -7,7 +7,7 @@
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { npxSync } from "./npx.mjs";
-import { skryte, soubory, soukromi, zkontroluj } from "./soukromi.mjs";
+import { skryte, soubory, soukromi, vynechane, zkontroluj } from "./soukromi.mjs";
 
 const konec = (...t) => { console.error("CHYBA: " + t.join("\n")); process.exit(1); };
 const cf = JSON.parse(readFileSync("../data/web.json", "utf8").replace(/^\uFEFF/, "")).cloudflare || {};
@@ -28,6 +28,7 @@ if (chyby.length) konec("na web by šlo, co tam být nemá (web/soukromi.json):"
 // 2. staré adresy: Cloudflare je jinak ještě dny vydává z mezipaměti
 const presmerovat = Object.entries(soukromi.presmerovat || {});
 for (const z of skryte) for (const d of ["img", "zdroje"]) presmerovat.push([`/${d}/${z.klic}.jpg`, `/zdroj/${z.klic}/`]);
+for (const k of vynechane) presmerovat.push([`/img/${k}.jpg`, "/zapisy/"], [`/zdroje/${k}.jpg`, "/zapisy/"], [`/zdroj/${k}/`, "/zapisy/"]);
 for (const [, kam] of presmerovat) if (!existsSync(`dist${kam}index.html`)) konec(`soukromi.json → presmerovat vede na neexistující stránku ${kam}`);
 writeFileSync("dist/_redirects", presmerovat.flatMap(([z, kam]) => (z.endsWith(".jpg") || z.endsWith("/") ? [z] : [z, z + "/"]).map((x) => `${x} ${kam} 301`)).join("\n") + "\n");
 copyFileSync("cloudflare/worker.js", "dist/_worker.js");
@@ -109,4 +110,25 @@ await Promise.all(Array.from({ length: 8 }, async () => {
   }
 }));
 if (otevrene.length) konec(`bez hesla se místo přihlášení ukázalo ${otevrene.length} z ${celkem} souborů:`, ...otevrene.slice(0, 20));
+
+// 6. staré verze: na adresách <hash>.<projekt>.pages.dev zůstávají s tehdejším obsahem i tehdejším heslem
+const ted = (await api("GET", `${koren}/${projekt}`)).result;
+const nova = ted?.canonical_deployment?.id;
+const stare = [];
+for (let s = 1; nova; s++) {
+  const r = await api("GET", `${koren}/${projekt}/deployments?page=${s}&per_page=25`);
+  if (!r.success) konec("web je nahraný, ale seznam starých verzí nejde načíst: " + popis(r));
+  stare.push(...r.result.filter((d) => d.id !== nova && d.id !== ted.latest_deployment?.id).map((d) => d.id));
+  if (!r.result.length) break;
+}
+if (stare.length && process.argv.includes("--smazat-stare")) {
+  for (const d of stare) {
+    const r = await api("DELETE", `${koren}/${projekt}/deployments/${d}?force=true`);
+    if (!r.success) konec(`starou verzi ${d} nejde smazat: ${popis(r)}`);
+  }
+  console.log(`\nSmazáno starých verzí: ${stare.length}.`);
+} else if (stare.length) {
+  console.log(`\nPOZOR: ${stare.length} starých verzí jde dál otevřít na vlastních adresách, s tehdejším obsahem a heslem. Po změně hesla` +
+    " nebo když z webu něco zmizelo, je smaž: npm run nasadit-pages -- --smazat-stare");
+} else if (!nova) console.log("\nPOZOR: nepodařilo se zjistit staré verze, zkontroluj je v administraci Cloudflare.");
 console.log(`\nV pořádku: ${adresy.join(" a ")}${verze ? `, verze ${verze}` : ""}. Bez hesla se neukáže žádný z ${celkem} souborů.`);

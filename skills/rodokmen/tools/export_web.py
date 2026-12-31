@@ -43,7 +43,7 @@ def soukromi():
         except ValueError as e:   # nečitelné nastavení = radši nic nevydat
             sys.exit(f"CHYBA: web/soukromi.json nejde přečíst ({e})")
         znama = {"poznamka", "bez_stranek", "bez_roku_narozeni", "osoby_fakta_bez", "bez_obrazku_svazky", "nahradit",
-                 "nesmi_byt_na_webu", "presmerovat", "zapisy_jinych"}
+                 "nesmi_byt_na_webu", "presmerovat", "zapisy_jinych", "bez_zapisu"}
         if set(_soukromi) - znama:   # překlep by tiše zveřejnil, co se mělo skrýt
             sys.exit(f"CHYBA: web/soukromi.json – neznámé pole {', '.join(sorted(set(_soukromi) - znama))}")
         if set(_soukromi.get("bez_stranek", [])) - {"denik", "dotazy"}:
@@ -51,6 +51,8 @@ def soukromi():
         jinych = _soukromi.get("zapisy_jinych", {})
         if not isinstance(jinych, dict) or not all(isinstance(v, list) for v in jinych.values()):
             sys.exit('CHYBA: web/soukromi.json – zapisy_jinych má tvar {"číslo osoby": ["klíč zápisu"]}')
+        if not isinstance(_soukromi.get("bez_zapisu", []), list):
+            sys.exit('CHYBA: web/soukromi.json – bez_zapisu má být seznam klíčů zápisů')
     return _soukromi
 
 
@@ -89,10 +91,10 @@ def load_people():
         # čí zápis je, se z dat spolehlivě nepozná (křest dítěte bývá i u rodiče) – rozhodne člověk
         jinych = {r for x in cisla for r in soukromi().get("zapisy_jinych", {}).get(str(x), [])}   # platí jen pro tuto osobu
         krest = [z["klic"] for z in jload("zaznamy.json", []) if z.get("druh") == "N" and z["klic"] in jeji
-                 and z["klic"] not in jinych]
+                 and z["klic"] not in jinych and z["klic"] not in soukromi().get("bez_zapisu", [])]
         if krest:   # datum by ukázal zápis, jeho název i přepis
             sys.exit(f"CHYBA: web/soukromi.json – osoba {k} má být bez roku narození, ale má u sebe zápis o narození "
-                     f"({', '.join(krest)}). Je-li o ní, odeber ho z pole r. Je-li o někom jiném (křest dítěte), "
+                     f"({', '.join(krest)}). Je-li o ní, přidej ho do bez_zapisu. Je-li o někom jiném (křest dítěte), "
                      f'přidej do zapisy_jinych: {{"{k}": ["klíč zápisu"]}}.')
         for x in cisla:
             ns["P"][x]["y"] = ""
@@ -108,7 +110,13 @@ def bez_obrazku(svazek, sv):
 def record_rows():
     svazky = jload("svazky.json", {})
     rows = []
+    vynechat = set(soukromi().get("bez_zapisu", []))
+    chybi = vynechat - {z["klic"] for z in jload("zaznamy.json", [])}
+    if chybi:
+        sys.exit(f"CHYBA: web/soukromi.json – bez_zapisu: {', '.join(sorted(chybi))} v data/zaznamy.json není")
     for z in jload("zaznamy.json", []):
+        if z["klic"] in vynechat:
+            continue
         sv = svazky.get(z.get("svazek", ""), {})
         key = z["klic"]
         skryt = bez_obrazku(z.get("svazek"), sv)
@@ -344,8 +352,9 @@ def main():
     if os.path.exists(heslo):
         cfg["prihlaseni"] = {"otazka": "Heslo", "typ": "heslo", **(cfg.get("prihlaseni") or {}),
                              "odpoved": open(heslo, encoding="utf-8-sig").read().strip()}
-        if not norm_answer(cfg["prihlaseni"]["odpoved"]):
-            sys.exit("CHYBA: data/heslo_webu.txt neobsahuje heslo (aspoň písmena nebo číslice z latinky).")
+        if len(norm_answer(cfg["prihlaseni"]["odpoved"])) < 8:
+            sys.exit("CHYBA: heslo v data/heslo_webu.txt je krátké: potřebuje aspoň 8 písmen nebo číslic z latinky "
+                     "(velikost písmen, háčky a znaky jako ! se při přihlášení neberou v úvahu).")
         cfg["prihlaseni"]["otazka"] = cfg["prihlaseni"]["otazka"] or "Heslo"
     login = cfg.get("prihlaseni") or {}
     if "--nasazeni" in sys.argv and not norm_answer(str(login.get("odpoved", ""))) and not login.get("otevreny"):
@@ -356,6 +365,14 @@ def main():
                  "Nastavte prihlaseni.odpoved nebo heslo v data/heslo_webu.txt, případně (jen když to opravdu chcete) prihlaseni.otevreny: true.")
     docs_cfg = jload("dokumenty.json", [])
     recs = {r["key"]: r for r in record_rows()}
+    if soukromi().get("bez_roku_narozeni"):   # zápis u nikoho neuvedený může být právě o skryté osobě
+        uvedene = {r for p in list(P.values()) + list(SIDE) for r in p.get("r", [])}
+        letos = __import__("datetime").date.today().year
+        volne = [k for k, r in recs.items() if r["kind"] == "N" and k not in uvedene
+                 and all(letos - int(y) < 110 for y in re.findall(r"\d{4}", str(r["date"])))]
+        if volne:
+            sys.exit(f"CHYBA: zápis o narození {', '.join(volne)} není u žádné osoby a mohl by prozradit skrytý rok. Přiřaď ho "
+                     "osobě (pole r), nebo ho přidej do web/soukromi.json → bez_zapisu.")
 
     slugs, used = {}, set()
     for k in sorted(P):
@@ -566,9 +583,15 @@ def main():
         for sub, src_dir in (("img", VYREZY), ("zdroje", ZDROJE)):
             dst_dir = os.path.join(WEB, "public", sub)
             os.makedirs(dst_dir, exist_ok=True)
+            for key in soukromi().get("bez_zapisu", []):   # vynechaný zápis: smazat i starší kopii obrázku
+                if os.path.exists(os.path.join(dst_dir, key + ".jpg")):
+                    os.remove(os.path.join(dst_dir, key + ".jpg"))
+                nakresleno.pop(key, None)
             for key in list(recs) + [d["img"] for d in docs_cfg] + ([cfg["uvod"]["foto"]] if cfg.get("uvod", {}).get("foto") else []):
                 src = os.path.join(src_dir, key + ".jpg")
                 dst = os.path.join(dst_dir, key + ".jpg")
+                if key in soukromi().get("bez_zapisu", []):
+                    continue
                 if key in recs and recs[key]["hidden"]:   # obrázek na web nesmí: smazat i starší kopii
                     if os.path.exists(dst):
                         os.remove(dst)

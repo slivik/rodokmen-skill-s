@@ -8,8 +8,10 @@ const cti = (f, vychozi) => (existsSync(f) ? JSON.parse(readFileSync(f, "utf8").
 export const soukromi = cti("soukromi.json", {});
 export const zapisy = cti("../data/zaznamy.json", []);
 const svazky = cti("../data/svazky.json", {});
-export const skryte = zapisy.filter((z) => svazky[z.svazek]?.obrazek_na_web === false ||
+export const skryte = zapisy.filter((z) => !(soukromi.bez_zapisu || []).includes(z.klic)).filter((z) => svazky[z.svazek]?.obrazek_na_web === false ||
   (soukromi.bez_obrazku_svazky || []).some((s) => (z.svazek || "").startsWith(s)));
+
+export const vynechane = soukromi.bez_zapisu || [];   // zápisy, které na webu nejsou vůbec
 
 export function soubory(d = "dist") {
   return readdirSync(d, { recursive: true }).map((f) => join(d, f)).filter((f) => statSync(f).isFile());
@@ -35,6 +37,9 @@ export function zkontroluj() {
   const hesloSoubor = "../data/heslo_webu.txt";
   const heslo = existsSync(hesloSoubor) ? readFileSync(hesloSoubor, "utf8").replace(/^\uFEFF/, "").trim() : "";
   if ((soukromi.bez_stranek || []).includes("denik") && existsSync("dist/denik")) chyby.push("dist/denik: výzkumný deník má být skrytý (po aktualizaci z 0.13.1 smaž web/src/pages/denik.astro)");
+  for (const k of vynechane) for (const f of [`dist/img/${k}.jpg`, `dist/zdroje/${k}.jpg`, `dist/zdroj/${k}`]) {
+    if (existsSync(f)) chyby.push(`${f}: zápis na web nesmí`);
+  }
   for (const z of skryte) for (const d of ["img", "zdroje"]) {
     if (existsSync(`dist/${d}/${z.klic}.jpg`)) chyby.push(`dist/${d}/${z.klic}.jpg: obrázek na web nesmí`);
   }

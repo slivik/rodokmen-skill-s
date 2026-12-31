@@ -44,7 +44,8 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
   Je to lehká ochrana proti náhodným návštěvníkům, ne bankovní zabezpečení – citlivé věci na web nepatří.
 - **Heslo místo otázky:** ulož ho do `data/heslo_webu.txt` (jeden řádek; má přednost před `odpoved`). Soubor je v `.gitignore`,
   ve starším projektu řádek doplň (hlídá `kontrola.py`). Do gitu, poznámek ani deníku heslo nepiš. Na jiný počítač se
-  s projektem nepřenese. Změna hesla všechny odhlásí.
+  s projektem nepřenese. Změna hesla všechny odhlásí. Aspoň
+  8 písmen nebo číslic; velikost písmen, háčky a znaky jako „!“ se neberou v úvahu.
 - **Co na web nemá** (deník, dotazy, roky, obrázky FamilySearch): `web/soukromi.json`, popis v `soukromi.md`. Před každým nasazením to
   zkontroluje `scripts/soukromi.mjs` a při nálezu nic nenahraje.
 - **Patička** ukazuje hash a datum posledního commitu, z něhož je web sestavený. Nejdřív proto ulož změny do gitu, pak nasazuj.
@@ -113,7 +114,9 @@ Když má uživatel doménu jinde než u Cloudflare a nechce ji stěhovat: Worke
 - Projekt musí mít **Fail closed** (skript ho tak zakládá a jinak nenahraje) – jinak by se web po vyčerpání denního limitu otevřel.
 - Obrázek nebo stránku odebranou z webu Cloudflare ještě dny vydává z mezipaměti. Skript proto skryté obrázky přesměruje; starou
   adresu stránky dopiš do `soukromi.json` → `presmerovat`.
-- Staré verze zůstávají na adresách `<hash>.<projekt>.pages.dev` (také za heslem). Smazat je jde v administraci, jen se souhlasem.
+- Staré verze zůstávají na adresách `<hash>.<projekt>.pages.dev` s **tehdejším obsahem i heslem**. Po změně hesla, nebo když z webu
+  něco citlivého zmizelo, je se souhlasem uživatele smaž: `npm run nasadit-pages -- --smazat-stare` (nahraje web a staré smaže; vrátit
+  se k nim pak nejde).
 
 ## Zveřejnění na Netlify (druhá možnost)
 Pro uživatele, kteří už web na Netlify mají. Bezplatný účet vystačí jen na asi 20 nasazení měsíčně (viz kredity níže).
