@@ -355,7 +355,8 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
   Altcha, adresy dlaždic s tokenem) a výjimky nedělá. Skriptem jen hledání knih (níže, brzda 1 dotaz za 4 s, jiné
   adresy MZA brzda zastaví). Snímky jen v prohlížeči (Čtení v prohlížeči výše). Žádné
   stahování, `fetch` ani skládání dlaždic. **Vestavěný prohlížeč Claude desktop pro MZA nepoužívej** – podle hlášení uživatelů dostává na snímky 403 i po dni
-  pauzy, zatímco běžný prohlížeč projde. Bez připojeného Chromu ať uživatel pošle snímky
+  pauzy, zatímco běžný prohlížeč projde. **Záložní plán: Playwright** (když Chrome není
+  připojený nebo v něm Brno zlobí, ne po blokaci – ta platí i pro něj), se stejnými koly. Když nejde ani ten, ať uživatel pošle snímky
   obrazovky sám (celá dvoustrana na orientaci, pak přiblížený zápis – kolečko myši, macOS Cmd+Shift+4,
   Windows Win+Shift+S) a ulož je do `pracovni/`.
 - Kniha: `python3 -I tools/slusne.py curl -s "https://www.mza.cz/actapublica/matrika/hledani?typ=obec&search_by_obec=<obec>&page=<n>"`
