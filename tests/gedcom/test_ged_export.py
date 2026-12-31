@@ -437,6 +437,46 @@ def test_ochrana_bez_roku():
     shutil.rmtree(os.path.dirname(d), ignore_errors=True)
 
 
+def test_ochrana_koren():
+    """--koren: zápis a dokument z výběru se můžou týkat i chráněné osoby mimo výběr; příbuzný bez letopočtu."""
+    d = projekt(False)
+    data = os.path.join(d, "data")
+    open(os.path.join(data, "osoby.py"), "w", encoding="utf-8").write("""
+P = {
+    1: dict(n="Adam Tajný", y="1995", st="fam", f=["* 1995 Holice"], r=["krest_adam"]),
+    2: dict(n="Petr Tajný", y="1965", st="fam", f=["* 1965 Holice"], r=["krest_adam"]),
+    3: dict(n="Eva Dávná", y="1850–1920", st="doc", f=["* 1850 Holice", "† 1920 Holice"], r=["krest_adam", "krest_eva"]),
+    6: dict(n="Jan Dávný", y="1810–1880", st="doc", f=["* 1810 Holice", "† 1880 Holice"], r=["krest_eva"]),
+}
+SIDE = [dict(k=3, n="Bára Bezroku", t="sestra", r=[]), dict(k=6, n="Matouš Dávný", t="bratr", r=[]),
+        dict(k=1, n="Lída Neznámá", t="sestra", r=[])]
+LINES, ISSUES, HYPOTEZY, SAME = {}, [], [], {}
+""")
+    zaz = [dict(klic="krest_adam", svazek="s1", snimek=3, druh="N", datum="4. 5. 1995", nazev="Křest Adama Tajného",
+                shrnuti="Adam", odkaz="https://example.org/tajne"),
+           dict(klic="krest_eva", svazek="s1", snimek=9, druh="N", datum="1. 2. 1850", nazev="Křest Evy Dávné",
+                shrnuti="Eva", odkaz="https://example.org/eva")]
+    json.dump(zaz, open(os.path.join(data, "zaznamy.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    json.dump({"s1": dict(archiv="SOA", portal="ARON", svazek="N Holice")}, open(os.path.join(data, "svazky.json"), "w"))
+    json.dump([dict(img="spolecna", popis="Adam s babičkou", osoby=[1, 3])],
+              open(os.path.join(data, "dokumenty.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    open(os.path.join(d, "vyrezy", "spolecna.jpg"), "wb").write(b"\xff\xd8\xff\xd9")
+    for volby in ((), ("--koren", "3"), ("--koren", "3", "--slozka"), ("--slozka",)):
+        c = os.path.join(d, "pracovni", "o" + "".join(volby).replace("-", "") + ("" if "--slozka" in volby else ".zip"))
+        export(d, *volby, "--vystup", c)
+        if "--slozka" in volby:
+            ged = open(os.path.join(c, "rodokmen.ged"), encoding="utf-8-sig").read()
+        else:
+            ged = zipfile.ZipFile(c).read("rodokmen.ged").decode("utf-8")
+        popis = " ".join(volby) or "celý strom"
+        ok(f"{popis}: zápis chráněné osoby bez názvu, data a odkazu",
+           not any(x in ged for x in ("Adam", "Tajn", "1995", "tajne")), [x for x in ged.splitlines() if "1995" in x or "Adam" in x or "tajne" in x])
+        ok(f"{popis}: ostatní zápisy zůstaly", "Křest Evy" in ged and "example.org/eva" in ged)
+        ok(f"{popis}: dokument s chráněnou osobou vynechán", "spolecna" not in ged)
+        ok(f"{popis}: příbuzný bez letopočtu jen u dávného předka", "Matouš" in ged and "Bezroku" in ged and "Lída" not in ged)
+    shutil.rmtree(os.path.dirname(d), ignore_errors=True)
+
+
 def test_same_bez_radku():
     d = projekt(False)
     try:
@@ -604,6 +644,7 @@ if __name__ == "__main__":
     test_data()
     test_misto_snatku()
     test_ochrana_bez_roku()
+    test_ochrana_koren()
     test_import_bez_argumentu()
     test_ukazka()
     test_umely()

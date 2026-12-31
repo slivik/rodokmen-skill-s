@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Vějíř předků (360°) z data/osoby.py jako SVG.
-Použití: fan_chart.py <out_dir>                         (plakát: SVG + HTML s nadpisem a legendou, PNG přes Chrome, je-li k dispozici)
+Použití: fan_chart.py <out_dir> [--meritko 2.5]         (plakát: SVG + HTML s nadpisem a legendou; přes Chrome, je-li
+                                                         k dispozici, i PDF k tisku – vektorové, ostré v každé
+                                                         velikosti – a PNG; --meritko 1–2.8 = kolikrát větší PNG)
          fan_chart.py <out_file.svg> --web <hrefs.json>  (holé klikací SVG pro web – volá ho export_web.py)"""
 import html, json, math, os, re, subprocess, sys
 if sys.argv[1:2] in (["-h"], ["--help"]):   # nápověda místo pádu
@@ -12,6 +14,12 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(ROOT, "vystupy")
 WEB = "--web" in sys.argv
+try:
+    MERITKO = float(sys.argv[sys.argv.index("--meritko") + 1].replace(",", ".")) if "--meritko" in sys.argv else 1.0
+except (IndexError, ValueError):
+    MERITKO = 0
+if not 1 <= MERITKO <= 2.8:   # větší PNG už Chrome nevykreslí (limit rozměru plátna 16 384 px)
+    sys.exit("--meritko má být číslo 1–2.8, např. --meritko 2.5")
 HREFS = {int(k): v for k, v in json.load(open(sys.argv[sys.argv.index("--web") + 1])).items()} if WEB else {}
 CHROME = next((c for c in ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
                            "C:/Program Files/Google/Chrome/Application/chrome.exe",
@@ -23,6 +31,11 @@ CHROME = next((c for c in ("/Applications/Google Chrome.app/Contents/MacOS/Googl
 ns = {}
 exec(open(os.path.join(ROOT, "data", "osoby.py"), encoding="utf-8-sig").read(), ns)
 P, LINES = ns["P"], ns.get("LINES", {})
+_soukromi = os.path.join(ROOT, "web", "soukromi.json")
+if WEB and os.path.exists(_soukromi):   # u koho web nemá ukázat rok narození; plakát k tisku roky má
+    for _k in json.load(open(_soukromi, encoding="utf-8-sig")).get("bez_roku_narozeni", []):
+        if _k in P:
+            P[_k]["y"] = ""
 WEBCFG = json.load(open(os.path.join(ROOT, "data", "web.json"), encoding="utf-8-sig")) if os.path.exists(os.path.join(ROOT, "data", "web.json")) else {}
 
 # Web lze přibližovat – má i generace 11–13 v tenkých prstencích s drobným písmem. Větší plátno jen když takové předky
@@ -273,20 +286,32 @@ svg_path = os.path.join(OUT, "rodokmen_vejir.svg")
 html_path = os.path.join(OUT, "rodokmen_vejir.html")
 png_path = os.path.join(OUT, "rodokmen_vejir.png")
 open(svg_path, "w", encoding="utf-8", newline="\n").write(svg)
-open(html_path, "w", encoding="utf-8", newline="\n").write(f'<!doctype html><meta charset="utf-8"><style>html,body{{margin:0;background:#FBF8F2}}</style>{svg}')
+open(html_path, "w", encoding="utf-8", newline="\n").write(f'<!doctype html><meta charset="utf-8"><style>@page{{size:{W}px {H}px;margin:0}}html,body{{margin:0;background:#FBF8F2}}svg{{display:block}}</style>{svg}')
 import shutil, tempfile
 if not CHROME:
     print(svg_path, "(PNG nevytvořen – chybí Google Chrome; HTML otevřete v prohlížeči a vytiskněte do PDF)")
     sys.exit(0)
-prof = tempfile.mkdtemp(prefix="fanchart-")
-before = os.path.getmtime(png_path) if os.path.exists(png_path) else 0
-try:   # velký plakát na pomalejším stroji: Chrome PNG dopíše, ale skončí až po limitu – rozhoduje, zda PNG vznikl
-    subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={prof}",
-                    "--force-device-scale-factor=1", f"--window-size={W},{H}", f"--screenshot={png_path}",
-                    __import__("pathlib").Path(html_path).as_uri()], check=True, capture_output=True, timeout=300)
-except subprocess.TimeoutExpired:
-    pass
-shutil.rmtree(prof, ignore_errors=True)
-if not os.path.exists(png_path) or os.path.getmtime(png_path) <= before:
+pdf_path = os.path.join(OUT, "rodokmen_vejir.pdf")
+
+
+def chrome(cil, *volby):
+    """Spustí Chrome a řekne, jestli soubor vznikl. Velký plakát na pomalejším stroji: Chrome soubor dopíše, ale skončí
+    až po limitu – rozhoduje proto soubor, ne konec programu."""
+    prof = tempfile.mkdtemp(prefix="fanchart-")
+    pred = os.stat(cil).st_mtime_ns if os.path.exists(cil) else 0
+    try:
+        subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={prof}", *volby,
+                        __import__("pathlib").Path(html_path).as_uri()], check=True, capture_output=True, timeout=300)
+    except (subprocess.TimeoutExpired, subprocess.CalledProcessError):
+        pass
+    shutil.rmtree(prof, ignore_errors=True)
+    return os.path.exists(cil) and os.stat(cil).st_mtime_ns > pred
+
+
+pdf = chrome(pdf_path, "--no-pdf-header-footer", f"--print-to-pdf={pdf_path}")
+png = chrome(png_path, f"--force-device-scale-factor={MERITKO:g}", f"--window-size={W},{H}", f"--screenshot={png_path}")
+if not pdf:
+    print(f"PDF se nevytvořilo – otevřete {html_path} v prohlížeči a vytiskněte do PDF")
+if not png:
     sys.exit(f"PNG se nevygeneroval (Chrome) – plakát je v {html_path}, otevřete ho v prohlížeči a vytiskněte do PDF")
-print(png_path, len(known), "předků", len(doc), "doc", len(recs), "zápisů", maxg + 1, "generací")
+print(png_path, pdf_path if pdf else "(bez PDF)", len(known), "předků", len(doc), "doc", len(recs), "zápisů", maxg + 1, "generací")

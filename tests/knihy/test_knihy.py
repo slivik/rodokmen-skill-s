@@ -104,6 +104,11 @@ try:
     p = soubor("hromadne.json", {"mza_7001": {"archiv": "MZA Brno", "fara": "Klášterní Fara", "pismo": "kurent"},
                                  "mza_7002": {"archiv": "MZA Brno", "snimky": "mnoho"},
                                  "mza_5678": {"tipy": ["oddíl úmrtí od sn. 90"]}})
+    kod, out = nastroj("knihy.py", "zapis", "mza_5678", soubor("text.json", {"chybi": "1790 úmrtí"}))
+    check("text místo seznamu odmítne (jinak po písmenech)", kod != 0 and "chybi" in out and "seznam" in out, out)
+    kod, out = nastroj("fary.py", "zapis", "Horní Ves", soubor("text2.json", {"fara": "F", "archiv": "A", "knihy": "kn. 1"}))
+    check("fary.py: „knihy“ jako text odmítne", kod != 0 and "knihy" in out and "seznam" in out, out)
+
     kod, out = nastroj("knihy.py", "prevezmi", p)
     data = json.load(open(SOUBOR, encoding="utf-8"))
     check("hromadné převzetí: dobré zapíše, vadné vypíše a přeskočí, stávající doplní",

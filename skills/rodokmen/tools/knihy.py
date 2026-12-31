@@ -96,6 +96,12 @@ class Zamek:
             pass
 
 
+def seznamy_jako_text(k, nova):
+    """Kontrola vstupu PŘED sloučením: text místo seznamu by se jinak sloučil po jednotlivých písmenech."""
+    return [f"{k}: „{p}“ má být seznam, ne {type(nova[p]).__name__}" for p in SEZNAMY
+            if p in nova and not isinstance(nova[p], list)]
+
+
 def chyby_karty(k, z):
     out = []
     if not KLIC.match(k):
@@ -204,6 +210,9 @@ def zapis(k, vstup, nahrad=False):
     nezname = [p for p in nova if p not in POLE]
     if nezname:
         sys.exit(f"neznámé pole {', '.join(nezname)} (povolená: {', '.join(POLE)})")
+    vadne = seznamy_jako_text(k, nova)
+    if vadne:
+        sys.exit("\n".join(vadne))
     with Zamek():
         data = nacti()
         stara = {} if nahrad else data.get(k, {})

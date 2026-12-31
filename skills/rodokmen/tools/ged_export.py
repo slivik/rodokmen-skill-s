@@ -386,11 +386,12 @@ def is_protected(p, events, now, est_birth=None):
     return now - by < LIVING_BIRTH_YEARS
 
 
-def side_protected(n, now):
-    """Boční příbuzný „Josef Novák (1865–1920)“: chráněný, když může žít nebo zemřel nedávno."""
+def side_protected(n, now, kin_birth=None):
+    """Boční příbuzný „Josef Novák (1865–1920)“: chráněný, když může žít nebo zemřel nedávno.
+    kin_birth: rok narození předka, ke kterému patří – rozhoduje, když u příbuzného žádný letopočet není."""
     ys = [int(x) for x in re.findall(r"\b\d{4}\b", n)]
-    if not ys:
-        return False
+    if not ys:      # bez letopočtu nevíme, jestli nežije – chránit, pokud předek sám není dost dávný
+        return kin_birth is None or now - kin_birth < LIVING_BIRTH_YEARS + 30
     if len(ys) == 1 and "†" not in n:
         return now - ys[0] < LIVING_BIRTH_YEARS
     return now - ys[-1] < RECENT_YEARS
@@ -436,6 +437,7 @@ class Export:
                 self.warn.append(f"SAME {a} -> {c}: osoba {c} je zástupná nebo chybí, alias vynechán")
                 del SAME[a]
         self.persons = [k for k in sorted(P) if k not in SAME and not placeholder(P[k])]
+        self.all_persons = list(self.persons)   # i mimo --koren: ochrana zápisů a dokumentů se počítá ze všech
         if self.root is not None:
             r = SAME.get(self.root, self.root)
             if r not in P or placeholder(P[r]):
@@ -523,21 +525,34 @@ class Export:
                 if e is not None and e["unclear"]:
                     self.unclear.append(f"{k} {p['n']}: „{f}“")
             by, dy, died = life_years(p, events)
-            est = None
-            if by is None and dy is None:   # bez roků: odhad z nejbližšího potomka (číslo k // 2, generace 20 let)
-                c, gen = k >> 1, 1
-                while c and est is None:
-                    cb = self.own_birth(c)
-                    est = cb - 20 * gen if cb else None
-                    c, gen = c >> 1, gen + 1
-                if est is None and k < 8:     # výchozí osoba, rodiče, prarodiče bez jakéhokoli roku = mohou žít
-                    est = self.now
+            est = self.estimate_birth(k, by, dy)
             prot = not self.living and is_protected(p, events, self.now, est)
             recent = not self.living and (dy or by or est or 0) > self.now - RECENT_YEARS
             self.info[k] = dict(events=events, free=free, marr=marr, protected=prot, recent=recent, died=died)
             if prot:
                 self.stats["protected"] += 1
                 self.stats["rec_protected"].update(self.records_of(k))
+        # --koren: zápis nebo dokument z výběru se může týkat i chráněné osoby mimo výběr
+        self.protected_all = {k for k in self.persons if self.info[k]["protected"]}
+        for k in () if self.living else (k for k in self.all_persons if k not in self.pset):
+            p = self.P[k]
+            events = [e for e in (parse_fact(f, self.places) for f in p.get("f", []) if isinstance(f, str)) if e]
+            by, dy, _ = life_years(p, events)
+            if is_protected(p, events, self.now, self.estimate_birth(k, by, dy)):
+                self.protected_all.add(k)
+                self.stats["rec_protected"].update(self.records_of(k))
+
+    def estimate_birth(self, k, by, dy):
+        """Osoba bez roků: odhad narození z nejbližšího potomka (číslo k // 2, generace 20 let), jinak None."""
+        if by is not None or dy is not None:
+            return None
+        c, gen = k >> 1, 1
+        while c:
+            cb = self.own_birth(c)
+            if cb:
+                return cb - 20 * gen
+            c, gen = c >> 1, gen + 1
+        return self.now if k < 8 else None   # výchozí osoba, rodiče, prarodiče bez jakéhokoli roku = mohou žít
 
     # --- rodiny ---
     def families(self):
@@ -643,13 +658,17 @@ class Export:
 
     def citation(self, level, key, st, note=""):
         z = self.recs[key]
+        if key in self.stats["rec_protected"] and not self.living:
+            # zápis se týká i chráněné osoby: název, datum ani odkaz na snímek nevydat, nejvýš svazek
+            if self.source_per_record or (z.get("svazek") or "") not in self.svazky:
+                return []
+            return [f"{level} SOUR {self.sour_id(key)}"] + ([f"{level + 1} QUAY {QUAY[st]}"] if st in QUAY else [])
         out = [f"{level} SOUR {self.sour_id(key)}"]
         page = f"snímek {z['snimek']} – {z.get('nazev', key)}" if z.get("snimek") not in (None, "") else z.get("nazev", key)
         out += gtext(level + 1, "PAGE", page)
-        hidden = key in self.stats["rec_protected"] and not self.living
         date, ok = ged_date(z.get("datum", ""))
-        text = "" if hidden else z.get("shrnuti", "")
-        tr = {} if hidden else self.prepisy.get(key, {})
+        text = z.get("shrnuti", "")
+        tr = self.prepisy.get(key, {})
         if tr.get("orig"):
             text += ("\n\n" if text else "") + "Přepis:\n" + tr["orig"]
         if tr.get("cs"):
@@ -660,13 +679,12 @@ class Export:
                 out.append(f"{level + 2} DATE {date}")
             if text:
                 out += gtext(level + 2, "TEXT", text)
-        if not hidden:
-            img = self.obje(level + 1, key, z.get("nazev", key))
-            if img and self._cited is not None:
-                self._cited.append(key)
-            out += img
-            if self.full_res and not self.prefer_full and os.path.isfile(os.path.join(ZDROJE, key + ".jpg")):
-                out += self.obje(level + 1, key, z.get("nazev", key) + " (plné rozlišení)", ZDROJE, "plne/")
+        img = self.obje(level + 1, key, z.get("nazev", key))
+        if img and self._cited is not None:
+            self._cited.append(key)
+        out += img
+        if self.full_res and not self.prefer_full and os.path.isfile(os.path.join(ZDROJE, key + ".jpg")):
+            out += self.obje(level + 1, key, z.get("nazev", key) + " (plné rozlišení)", ZDROJE, "plne/")
         if z.get("odkaz"):
             out += gtext(level + 1, "NOTE", "Odkaz na snímek: " + z["odkaz"])
         if note:
@@ -772,7 +790,7 @@ class Export:
         for s in self.SIDE:
             if self.canon(s.get("k")) != k:
                 continue
-            if not self.living and side_protected(s.get("n", ""), self.now):
+            if not self.living and side_protected(s.get("n", ""), self.now, self.own_birth(k)):
                 self.stats["side_skipped"] += 1
                 continue
             L += gtext(1, "NOTE", "Příbuzný: " + s.get("n", "") + (" – " + s["t"] if s.get("t") else ""))
@@ -829,7 +847,7 @@ class Export:
             persons = list(dict.fromkeys(c for c in (self.canon(k) for k in d.get("osoby", [])) if c))
             if not persons:
                 continue
-            if not self.living and any(self.info[c]["protected"] for c in persons):
+            if not self.living and any(self.SAME.get(c, c) in self.protected_all for c in d.get("osoby", [])):
                 self.stats["docs_skipped"] += 1
                 continue
             if is_portrait(key):
@@ -1305,7 +1323,7 @@ def main(argv=None):
         shared = sorted(r for r in st["rec_protected"]
                         if any(r in ex.records_of(k) for k in ex.persons if not ex.info[k]["protected"]))
         if shared:
-            print("  Zápisy, ve kterých je i chráněná osoba (exportovány bez obrázku a přepisu) – zkontrolujte:")
+            print("  Zápisy, ve kterých je i chráněná osoba (v exportu je z nich nejvýš svazek, bez názvu, data, odkazu, obrázku a přepisu) – zkontrolujte:")
             for r in shared:
                 print("    -", r)
     for w in dict.fromkeys(ex.warn):

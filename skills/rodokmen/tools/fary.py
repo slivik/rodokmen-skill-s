@@ -412,6 +412,9 @@ def zapis(ves, vstup):
         for k in ("od", "do"):
             if k in o and not isinstance(o[k], int):
                 sys.exit(f"„{k}“ má být rok (číslo).")
+        for k in ("knihy", "rejstriky"):   # text místo seznamu by se uložil po jednotlivých písmenech
+            if k in o and (not isinstance(o[k], list) or any(not isinstance(x, str) for x in o[k])):
+                sys.exit(f"„{k}“ má být seznam textů, např. [\"kniha 5631 (N 1760–1845)\"].")
         dost = o.get("dostupne", {})
         if not isinstance(dost, dict) or any(not isinstance(u, list) or any(
                 not (isinstance(x, list) and len(x) == 2 and all(isinstance(r, int) for r in x)) for x in u)
