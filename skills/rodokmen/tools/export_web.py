@@ -89,7 +89,7 @@ def load_people():
         cisla = [x for x in {k, hlavni, *(a for a, b in ns["SAME"].items() if b == hlavni)} if x in ns["P"]]
         jeji = {r for x in cisla for r in ns["P"][x].get("r", [])}
         # čí zápis je, se z dat spolehlivě nepozná (křest dítěte bývá i u rodiče) – rozhodne člověk
-        jinych = {r for x in [*cisla, "*"] for r in soukromi().get("zapisy_jinych", {}).get(str(x), [])}   # platí jen pro tuto osobu
+        jinych = {r for x in cisla for r in soukromi().get("zapisy_jinych", {}).get(str(x), [])}   # platí jen pro tuto osobu
         krest = [z["klic"] for z in jload("zaznamy.json", []) if z.get("druh") == "N" and z["klic"] in jeji
                  and z["klic"] not in jinych and z["klic"] not in soukromi().get("bez_zapisu", [])]
         if krest:   # datum by ukázal zápis, jeho název i přepis
